@@ -3,310 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#e0e0e0">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <title>Inspeção</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
 <style>
 *{box-sizing:border-box;border-radius:0!important;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{
-  padding:0 0 92px;
-  font-family:Arial,"Segoe UI",sans-serif;
-  font-size:12px;
-  background:#efefef;color:#1c1c1c;
-}
-
-/* ---------- cabeçalho ---------- */
-header{
-  position:sticky;top:0;z-index:30;
-  background:#e0e0e0;color:#1c1c1c;
-  border-bottom:1px solid #9a9a9a;
-  padding:6px 10px;
-  padding-top:calc(6px + env(safe-area-inset-top));
-  display:flex;align-items:center;gap:8px;
-}
-header .tit{font-size:13px;font-weight:bold;letter-spacing:.02em}
+body{padding:0 0 92px;font-family:Arial,"Segoe UI",sans-serif;font-size:12px;
+     background:#efefef;color:#1c1c1c}
+header{position:sticky;top:0;z-index:30;background:#e0e0e0;color:#1c1c1c;
+  border-bottom:1px solid #9a9a9a;padding:6px 10px;
+  padding-top:calc(6px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+header .tit{font-size:13px;font-weight:bold}
 header .sub{font-size:10px;color:#555;margin-top:1px}
 header .dir{margin-left:auto;display:flex;align-items:center;gap:6px}
-header .sync{
-  font-size:10px;font-weight:bold;
-  padding:2px 7px;border:1px solid #9a9a9a;background:#fff;color:#555;
-  white-space:nowrap;
-}
+header .sync{font-size:10px;font-weight:bold;padding:2px 7px;border:1px solid #9a9a9a;
+  background:#fff;color:#555;white-space:nowrap}
 .sync.on{color:#1a5c2a;border-color:#8fae97;background:#f0f6f1}
 .sync.off{color:#7a5a00;border-color:#d8c48a;background:#fdf7e7}
 .userbox{display:none;align-items:center;gap:6px}
 .userbox.on{display:flex}
-.userbox .nm{
-  font-size:10px;font-weight:bold;color:#333;
-  max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.userbox button{
-  border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;
-  font-size:10px;font-weight:bold;
-  padding:3px 8px;cursor:pointer;font-family:inherit;
-}
-
-/* ---------- estrutura ---------- */
+.userbox .nm{font-size:10px;font-weight:bold;color:#333;max-width:100px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.userbox button{border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;
+  font-size:10px;font-weight:bold;padding:3px 8px;cursor:pointer;font-family:inherit}
 main{padding:8px;max-width:760px;margin:0 auto}
-.card{
-  background:#fff;border:1px solid #9a9a9a;
-  padding:9px 10px;margin-bottom:8px;
-}
-.card h2{
-  margin:0 0 8px;padding-bottom:4px;
-  font-size:10px;font-weight:bold;letter-spacing:.06em;
-  text-transform:uppercase;color:#333;
-  border-bottom:1px solid #9a9a9a;
-  display:flex;align-items:center;gap:6px;
-}
-
-label{
-  display:block;font-size:10px;font-weight:bold;
-  letter-spacing:.03em;text-transform:uppercase;
-  color:#555;margin:8px 0 3px;
-}
+.card{background:#fff;border:1px solid #9a9a9a;padding:9px 10px;margin-bottom:8px}
+.card h2{margin:0 0 8px;padding-bottom:4px;font-size:10px;font-weight:bold;
+  letter-spacing:.06em;text-transform:uppercase;color:#333;
+  border-bottom:1px solid #9a9a9a;display:flex;align-items:center;gap:6px}
+label{display:block;font-size:10px;font-weight:bold;letter-spacing:.03em;
+  text-transform:uppercase;color:#555;margin:8px 0 3px}
 label:first-of-type{margin-top:0}
-
-input,select{
-  width:100%;font-size:14px;font-family:inherit;color:#1c1c1c;
-  background:#fff;border:1px solid #9a9a9a;
-  padding:8px;outline:none;
-}
+input,select{width:100%;font-size:14px;font-family:inherit;color:#1c1c1c;
+  background:#fff;border:1px solid #9a9a9a;padding:8px;outline:none}
 input:focus,select:focus{border-color:#3c3c3c;outline:1px solid #3c3c3c;outline-offset:-1px}
-input[readonly]{background:#f0f0f0;color:#444}
-.mono{font-family:Consolas,"Courier New",monospace;font-weight:bold;letter-spacing:.02em}
+.mono{font-family:Consolas,"Courier New",monospace;font-weight:bold}
 #bipe{background:#fffce8;font-size:15px}
-
 .linha{display:flex;gap:6px;align-items:flex-end}
 .linha>.campo{flex:1;min-width:0}
-
-.mini{
-  border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;
-  padding:9px 10px;font-size:11px;font-weight:bold;
-  cursor:pointer;white-space:nowrap;font-family:inherit;
-}
+.mini{border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;padding:9px 10px;
+  font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;font-family:inherit}
 .mini:active{background:#d5d5d5}
 .mini.na{background:#e6e6e6}
 .mini.azul{background:#3c3c3c;border-color:#2a2a2a;color:#fff}
-.mini.azul:active{background:#2a2a2a}
-
-.btn{
-  width:100%;border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;
-  padding:11px;font-size:12px;font-weight:bold;letter-spacing:.03em;
-  cursor:pointer;font-family:inherit;
-}
+.btn{width:100%;border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;
+  padding:11px;font-size:12px;font-weight:bold;letter-spacing:.03em;cursor:pointer;
+  font-family:inherit}
 .btn:active{background:#d5d5d5}
 .btn-prim{background:#3c3c3c;border-color:#2a2a2a;color:#fff}
-.btn-prim:active{background:#2a2a2a}
 .btn-sec{background:#e6e6e6}
 .btn-ter{background:#fff}
 .btn-x{background:#fff;color:#8a1c1c;border-color:#c9a8a8}
-.btn-azul{background:#3c3c3c;border-color:#2a2a2a;color:#fff}
 .btn-cam{background:#3c3c3c;border-color:#2a2a2a;color:#fff}
 .btn-cam.on{background:#8a1c1c;border-color:#6d1616;color:#fff}
 .btn:disabled{color:#909090;background:#eaeaea;cursor:default}
-
-/* ---------- login ---------- */
-#tela-login{
-  position:fixed;inset:0;z-index:200;
-  background:#efefef;
-  display:none;flex-direction:column;
-  overflow-y:auto;-webkit-overflow-scrolling:touch;
-}
-#tela-login.on{display:flex}
-#tela-login .topo{
-  background:#e0e0e0;color:#1c1c1c;
-  border-bottom:1px solid #9a9a9a;
-  padding:16px 14px 14px;
-  padding-top:calc(16px + env(safe-area-inset-top));
-}
-#tela-login .topo h1{margin:0;font-size:15px;font-weight:bold;letter-spacing:.03em}
-#tela-login .topo p{margin:3px 0 0;font-size:10.5px;color:#555}
-#tela-login .corpo{flex:1;padding:12px 10px 24px}
-#tela-login .box{
-  width:100%;max-width:420px;margin:0 auto;
-  background:#fff;border:1px solid #9a9a9a;padding:12px;
-}
-#tela-login .box h2{margin:0 0 10px;padding-bottom:4px;
-  font-size:10px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;
-  color:#333;border-bottom:1px solid #9a9a9a}
-#tela-login .rodape{
-  text-align:center;font-size:10px;color:#666;
-  padding:0 14px 18px;line-height:1.6;
-}
-
-/* seletor usuário / e-mail */
-.seg{display:flex;gap:0;border:1px solid #9a9a9a;margin-bottom:10px}
-.seg button{
-  flex:1;border:0;border-right:1px solid #9a9a9a;background:#e6e6e6;color:#555;
-  font-size:10px;font-weight:bold;letter-spacing:.03em;
-  padding:9px 4px;cursor:pointer;font-family:inherit;
-}
-.seg button:last-child{border-right:0}
-.seg button.on{background:#3c3c3c;color:#fff}
-
-/* modal */
-.overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,.4);
-  display:none;align-items:center;justify-content:center;z-index:300;padding:14px;
-}
-.overlay.on{display:flex}
-.overlay .cx{
-  background:#fff;border:1px solid #6c6c6c;padding:12px;width:100%;max-width:400px;
-}
-.overlay .cx h3{margin:0 0 8px;padding-bottom:4px;font-size:10px;font-weight:bold;
-  letter-spacing:.06em;text-transform:uppercase;color:#333;
-  border-bottom:1px solid #9a9a9a}
-
-/* ---------- câmera ---------- */
 #cam-panel{display:none;margin-top:8px}
 #cam-panel.on{display:block}
-#cam-wrap{
-  position:relative;width:100%;height:46vh;min-height:230px;max-height:420px;
-  background:#000;border:1px solid #9a9a9a;overflow:hidden;
-}
+#cam-wrap{position:relative;width:100%;height:46vh;min-height:230px;max-height:420px;
+  background:#000;border:1px solid #9a9a9a;overflow:hidden}
 #cam-video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
-#cam-guide{
-  position:absolute;left:4%;right:4%;top:50%;height:26%;transform:translateY(-50%);
-  border:2px solid #fff;
-  box-shadow:0 0 0 9999px rgba(0,0,0,.32);
-  pointer-events:none;
-}
-#cam-guide::after{
-  content:"enquadre o código";
-  position:absolute;left:0;bottom:100%;margin-bottom:3px;
-  font-size:9.5px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;
-  color:#fff;white-space:nowrap;
-}
-#cam-hint{
-  position:absolute;left:0;right:0;bottom:0;
-  padding:5px 8px;font-size:10px;font-weight:bold;
-  color:#fff;background:rgba(0,0,0,.6);text-align:center;
-}
+#cam-guide{position:absolute;left:4%;right:4%;top:50%;height:26%;transform:translateY(-50%);
+  border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.32);pointer-events:none}
+#cam-guide::after{content:"enquadre o código";position:absolute;left:0;bottom:100%;
+  margin-bottom:3px;font-size:9.5px;font-weight:bold;letter-spacing:.04em;
+  text-transform:uppercase;color:#fff;white-space:nowrap}
+#cam-hint{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;font-size:10px;
+  font-weight:bold;color:#fff;background:rgba(0,0,0,.6);text-align:center}
 #cam-tools{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
-#cam-tools button{
-  flex:1;min-width:70px;
-  border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;
-  font-size:10.5px;font-weight:bold;
-  padding:9px 5px;cursor:pointer;font-family:inherit;
-}
+#cam-tools button{flex:1;min-width:70px;border:1px solid #9a9a9a;background:#e6e6e6;
+  color:#1c1c1c;font-size:10.5px;font-weight:bold;padding:9px 5px;cursor:pointer;
+  font-family:inherit}
 #cam-tools button:disabled{color:#909090}
 #cam-tools button.ativo{background:#3c3c3c;border-color:#2a2a2a;color:#fff}
 #zoom-row{display:none;align-items:center;gap:8px;margin-top:6px}
 #zoom-row.on{display:flex}
 #zoom-row span{font-size:9.5px;font-weight:bold;color:#555}
 #zoom{flex:1;padding:0;border:0;background:transparent}
-
-/* ---------- mensagens ---------- */
-.msg{
-  margin-top:8px;font-size:11.5px;line-height:1.5;white-space:pre-wrap;
-  word-break:break-word;padding:8px 10px;
-  background:#f5f5f5;border:1px solid #d8d8d8;border-left:3px solid #9a9a9a;
-  display:none;
-}
+.msg{margin-top:8px;font-size:11.5px;line-height:1.5;white-space:pre-wrap;
+  word-break:break-word;padding:8px 10px;background:#f5f5f5;
+  border:1px solid #d8d8d8;border-left:3px solid #9a9a9a;display:none}
 .msg.on{display:block}
 .msg.ok{border-left-color:#1a5c2a;background:#f2f7f3}
 .msg.aviso{border-left-color:#7a5a00;background:#fdf8ea}
 .msg.erro{border-left-color:#8a1c1c;background:#fbf2f2}
-
-/* ---------- candidatos ---------- */
 .cands{margin-top:6px}
-.cand{
-  background:#f7f7f7;border:1px solid #9a9a9a;
-  padding:8px;margin-bottom:4px;cursor:pointer;
-}
+.cand{background:#f7f7f7;border:1px solid #9a9a9a;padding:8px;margin-bottom:4px;cursor:pointer}
 .cand:active{background:#e4e4e4}
-.cand .pn{font-family:Consolas,monospace;font-weight:bold;font-size:12px;color:#1c1c1c}
+.cand .pn{font-family:Consolas,monospace;font-weight:bold;font-size:12px}
 .cand .ds{font-size:11px;color:#555;margin-top:1px}
-
-/* ---------- tabela ---------- */
 .tab-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #9a9a9a}
 table{width:100%;border-collapse:collapse;font-size:11px;min-width:780px;background:#fff}
-th{
-  background:#dcdcdc;color:#1c1c1c;text-align:left;padding:6px 7px;
-  font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;
-  border-bottom:1px solid #9a9a9a;border-right:1px solid #c0c0c0;white-space:nowrap;
-}
+th{background:#dcdcdc;text-align:left;padding:6px 7px;font-size:9.5px;letter-spacing:.04em;
+  text-transform:uppercase;border-bottom:1px solid #9a9a9a;border-right:1px solid #c0c0c0;
+  white-space:nowrap}
 th:last-child{border-right:0}
 td{padding:6px 7px;border-bottom:1px solid #e4e4e4;border-right:1px solid #f0f0f0;
-   vertical-align:top;white-space:nowrap}
+  vertical-align:top;white-space:nowrap}
 td:last-child{border-right:0}
 tr:nth-child(even) td{background:#fafafa}
 td.mono{font-size:10.5px;font-weight:bold}
 .vazio{text-align:center;color:#707070;font-size:11.5px;padding:18px}
-
-.tag{
-  display:inline-block;font-size:9.5px;font-weight:bold;letter-spacing:.03em;
-  padding:1px 6px;border:1px solid #9a9a9a;background:#e6e6e6;color:#1c1c1c;
-  margin-left:6px;vertical-align:middle;
-}
-
-/* ---------- barra inferior ---------- */
-.barra{
-  position:fixed;left:0;right:0;bottom:0;z-index:40;
-  background:#e8e8e8;border-top:1px solid #9a9a9a;
-  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-  display:flex;gap:6px;
-}
+.tag{display:inline-block;font-size:9.5px;font-weight:bold;padding:1px 6px;
+  border:1px solid #9a9a9a;background:#e6e6e6;margin-left:6px;vertical-align:middle}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#e8e8e8;
+  border-top:1px solid #9a9a9a;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  display:flex;gap:6px}
 .barra .btn{flex:1}
 </style>
 </head>
 <body>
 
-<!-- ===================== LOGIN ===================== -->
-<div id="tela-login">
-  <div class="topo">
-    <h1>INSPEÇÃO</h1>
-    <p>Recebimento</p>
-  </div>
-  <div class="corpo">
-    <div class="box">
-      <h2>Entrar</h2>
-      <div class="seg" id="seg-login">
-        <button type="button" id="btnLoginUser" class="on" onclick="setLoginType('USER')">USUÁRIO</button>
-        <button type="button" id="btnLoginEmail" onclick="setLoginType('EMAIL')">E-MAIL</button>
-      </div>
-      <label for="logUser" id="lblLogin">Usuário</label>
-      <input id="logUser" class="mono" autocomplete="username"
-             autocapitalize="none" spellcheck="false">
-      <label for="logSenha">Senha</label>
-      <input id="logSenha" type="password" autocomplete="current-password">
-      <div style="margin-top:12px">
-        <button class="btn btn-prim" id="btnEntrar" type="button">ENTRAR</button>
-      </div>
-      <div style="margin-top:6px">
-        <button class="btn btn-ter" id="btnCriarAcesso" type="button">CRIAR ACESSO</button>
-      </div>
-      <div class="msg" id="logMsg"></div>
-    </div>
-  </div>
-  <div class="rodape">Automovio · Inspeção de Recebimento</div>
-</div>
-
-<!-- ===================== MODAL CRIAR ACESSO ===================== -->
-<div class="overlay" id="modalAcesso">
-  <div class="cx">
-    <h3>Validar acesso</h3>
-    <label for="cadUsuario">Usuário ou e-mail</label>
-    <input id="cadUsuario" class="mono" autocomplete="off"
-           autocapitalize="none" spellcheck="false">
-    <label for="cadSenha">Senha (mínimo 6)</label>
-    <input id="cadSenha" type="password" autocomplete="new-password">
-    <div class="msg" id="cadMsg"></div>
-    <div class="linha" style="margin-top:12px">
-      <button class="btn btn-ter" id="btnFecharAcesso" type="button">CANCELAR</button>
-      <button class="btn btn-azul" id="btnValidar" type="button">VALIDAR</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== APP ===================== -->
 <header>
   <div>
     <div class="tit">INSPEÇÃO</div>
@@ -323,7 +129,6 @@ td.mono{font-size:10.5px;font-weight:bold}
 
 <main>
 
-  <!-- ============ LEITURA ============ -->
   <section class="card">
     <h2>Etiqueta</h2>
     <div class="linha">
@@ -347,7 +152,6 @@ td.mono{font-size:10.5px;font-weight:bold}
       <button class="btn btn-cam" id="btnCamera" type="button"
               style="width:auto;padding:9px 14px">Câmera</button>
     </div>
-
     <div id="cam-panel">
       <div id="cam-wrap">
         <video id="cam-video" playsinline muted autoplay></video>
@@ -366,23 +170,20 @@ td.mono{font-size:10.5px;font-weight:bold}
         <span id="zoom-val">1×</span>
       </div>
     </div>
-
     <button class="btn btn-ter" id="btnDigitar" type="button"
             style="margin-top:8px">Digitar código</button>
     <div class="msg" id="msg"></div>
   </section>
 
-  <!-- ============ DADOS ============ -->
   <section class="card">
     <h2>Dados</h2>
-
     <label for="fBusca">Buscar PN ou descrição</label>
     <input id="fBusca" class="mono" autocomplete="off"
            autocapitalize="characters" spellcheck="false">
     <div class="cands" id="cands"></div>
 
     <label for="fPn">Part number</label>
-    <input id="fPn" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <input id="fPn" class="mono" autocomplete="off" autocapitalize="characters">
 
     <label for="fDesc">Descrição</label>
     <input id="fDesc" autocomplete="off" autocapitalize="characters">
@@ -420,29 +221,21 @@ td.mono{font-size:10.5px;font-weight:bold}
     <div class="linha">
       <div class="campo">
         <label for="fResp">Responsável</label>
-        <input id="fResp" list="listaResp" autocomplete="off">
+        <input id="fResp" autocomplete="off">
       </div>
       <button class="mini azul" type="button" id="btnResp">+</button>
     </div>
-    <datalist id="listaResp"></datalist>
   </section>
 
-  <!-- ============ LISTA ============ -->
   <section class="card">
     <h2>Registros <span class="tag" id="tagCount">0</span></h2>
     <div class="tab-wrap">
       <table>
         <thead>
           <tr>
-            <th>Part number</th>
-            <th>Descrição</th>
-            <th>Qtd</th>
-            <th>Lote mando</th>
-            <th>Lote forn.</th>
-            <th>Fornecedor</th>
-            <th>Data</th>
-            <th>Resp.</th>
-            <th></th>
+            <th>Part number</th><th>Descrição</th><th>Qtd</th>
+            <th>Lote mando</th><th>Lote forn.</th><th>Fornecedor</th>
+            <th>Data</th><th>Resp.</th><th></th>
           </tr>
         </thead>
         <tbody id="corpo">
@@ -451,7 +244,10 @@ td.mono{font-size:10.5px;font-weight:bold}
       </table>
     </div>
     <div class="linha" style="margin-top:8px">
-      <button class="btn btn-ter" id="btnCsv" type="button">Exportar CSV</button>
+      <button class="btn btn-ter" id="btnCsv" type="button">CSV</button>
+      <button class="btn btn-ter" id="btnXls" type="button">Excel (.xlsx)</button>
+    </div>
+    <div class="linha" style="margin-top:6px">
       <button class="btn btn-x" id="btnLimpar" type="button">Limpar lista</button>
     </div>
   </section>
@@ -463,631 +259,333 @@ td.mono{font-size:10.5px;font-weight:bold}
   <button class="btn btn-sec" id="btnAddLimpar" type="button">E LIMPAR</button>
 </div>
 
+<script src="comum.js"></script>
+<script src="excel.js"></script>
 <script>
-/* =======================================================================
-   FIREBASE
-   ======================================================================= */
-const FB_CONFIG = {
-  apiKey: "AIzaSyBQ7_k7huhS8oAyKp0OsbEajXFmrNxcrlo",
-  authDomain: "kyro-7cb7a.firebaseapp.com",
-  databaseURL: "https://kyro-7cb7a-default-rtdb.firebaseio.com",
-  projectId: "kyro-7cb7a",
-  storageBucket: "kyro-7cb7a.appspot.com"
-};
-const REF_PRODUTOS   = "cadastros/produtos_mestre";
-const REF_OPERADORES = "cadastros/operadores";
-const REF_RESPONS    = "hl_inspecao/responsaveis";
-const REF_LEITURAS   = "hl_inspecao/leituras";
-const DOMINIO = "@hlcompany.com";
-const NA = "N/A";
-const ORIGEM = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "MOBILE" : "PC";
+(function(){
+"use strict";
+var A = window.AUTOMOVIO;
+var $ = function(id){ return document.getElementById(id); };
+var up = A.up, NA = "N/A";
 
-let db = null;
-let auth = null;
-let produtos = [];
-let responsaveis = [];
-let leituras = [];
-let operadorLogado = { usuario: "", nome: "", turno: "A", email: "" };
-let loginMode = "USER";
-let estaLogado = false;
+var SES = null;
+var PRODUTOS = [], LEITURAS = [], RESPONSAVEIS = [];
+var iniciado = false;
 
-/* =======================================================================
-   MAPA DE FORNECEDORES
-   ======================================================================= */
-const MAPA_FORNECEDORES = {
-  "1065": "CARIBOR", "3131": "DETWYLLER", "0824": "AÇO PEÇAS", "0172": "DASOL",
-  "1107": "MAXDELL", "1189": "WHB", "1296": "KROMAFLEX", "0945": "TEC PACK",
-  "2953": "HYDRO", "1354": "SULAMERICANA", "0838": "CATION", "1336": "LIPOS",
-  "1719": "METALAC", "1998": "SADA", "1823": "MICROJUNTAS", "1683": "METALSIDER",
-  "3030": "PAPERGREEN", "1824": "TEKFOR", "3124": "EMBAS", "0683": "KAYABA",
-  "1467": "FIAT BETIM", "000031": "FIAT PERNAMBUCO", "1356": "LOOPSMOL",
-  "0957": "LABEL", "2989": "MAIL EBS", "1870": "CONTINENTAL",
-  "1963": "SANGSIN MÉXICO", "0001": "MANDO HEADQUARTER",
-  "1836": "BOULEVARD MANDO MÉXICO", "1892": "TAMAS KOREA", "1382": "JTT",
-  "1905": "SENSATA", "3795": "HL KLEMOVE"
+var MAPA = {
+  "1065":"CARIBOR","3131":"DETWYLLER","0824":"AÇO PEÇAS","0172":"DASOL","1107":"MAXDELL",
+  "1189":"WHB","1296":"KROMAFLEX","0945":"TEC PACK","2953":"HYDRO","1354":"SULAMERICANA",
+  "0838":"CATION","1336":"LIPOS","1719":"METALAC","1998":"SADA","1823":"MICROJUNTAS",
+  "1683":"METALSIDER","3030":"PAPERGREEN","1824":"TEKFOR","3124":"EMBAS","0683":"KAYABA",
+  "1467":"FIAT BETIM","000031":"FIAT PERNAMBUCO","1356":"LOOPSMOL","0957":"LABEL",
+  "2989":"MAIL EBS","1870":"CONTINENTAL","1963":"SANGSIN MÉXICO","0001":"MANDO HEADQUARTER",
+  "1836":"BOULEVARD MANDO MÉXICO","1892":"TAMAS KOREA","1382":"JTT","1905":"SENSATA",
+  "3795":"HL KLEMOVE"
 };
-function padStart(s, n) {
-  s = String(s);
-  while (s.length < n) s = "0" + s;
-  return s;
-}
-function resolverFornecedor(codigo) {
-  const cod = String(codigo == null ? "" : codigo).trim();
-  if (!cod) return "";
-  const candidatos = [cod, cod.replace(/^0+/, ""), padStart(cod, 4), padStart(cod, 6)];
-  const vistos = {};
-  for (let i = 0; i < candidatos.length; i++) {
-    const c = candidatos[i];
-    if (!c || vistos[c]) continue;
-    vistos[c] = true;
-    if (Object.prototype.hasOwnProperty.call(MAPA_FORNECEDORES, c)) {
-      return MAPA_FORNECEDORES[c];
-    }
+function fornPorCodigo(c){
+  var cod = String(c || "").trim();
+  if(!cod) return "";
+  var cands = [cod, cod.replace(/^0+/,""), cod.padStart(4,"0"), cod.padStart(6,"0")];
+  var vistos = {};
+  for(var i=0;i<cands.length;i++){
+    var x = cands[i];
+    if(!x || vistos[x]) continue;
+    vistos[x] = 1;
+    if(MAPA[x]) return MAPA[x];
   }
   return "";
 }
 
-/* =======================================================================
-   UTIL
-   ======================================================================= */
-function $(id) { return document.getElementById(id); }
-function up(t) { return String(t == null ? "" : t).trim().toUpperCase(); }
-function low(t) { return String(t == null ? "" : t).trim().toLowerCase(); }
-function soAlnum(t) { return up(t).replace(/[^A-Z0-9]/g, ""); }
-function hoje() {
-  const d = new Date();
-  return d.getFullYear() + "-" +
-         String(d.getMonth() + 1).padStart(2, "0") + "-" +
-         String(d.getDate()).padStart(2, "0");
-}
-
-/* Caixa automática, independente do CapsLock */
-function forcarCaixa(el, modo) {
-  if (!el) return;
-  const tipo = (el.type || "").toLowerCase();
-  if (tipo === "date" || tipo === "number" || tipo === "password") return;
-  if (modo === "low") el.setAttribute("autocapitalize", "none");
-  else el.setAttribute("autocapitalize", "characters");
-  el.addEventListener("input", function () {
-    const ini = this.selectionStart, fim = this.selectionEnd;
-    const novo = modo === "low" ? this.value.toLowerCase() : this.value.toUpperCase();
-    if (novo !== this.value) {
-      this.value = novo;
-      try { this.setSelectionRange(ini, fim); } catch (e) {}
-    }
-  });
-  el.addEventListener("keyup", function () {
-    const novo = modo === "low" ? this.value.toLowerCase() : this.value.toUpperCase();
-    if (novo !== this.value) this.value = novo;
-  });
-}
-
-function msg(txt, tipo) {
-  const el = $("msg");
-  el.className = "msg on " + (tipo || "");
-  el.textContent = txt;
-}
-function msgOff() { $("msg").className = "msg"; $("msg").textContent = ""; }
-function logMsg(txt, tipo) {
-  const el = $("logMsg");
-  el.className = "msg on " + (tipo || "");
-  el.textContent = txt;
-}
-function logMsgOff() { $("logMsg").className = "msg"; $("logMsg").textContent = ""; }
-function cadMsg(txt, tipo) {
-  const el = $("cadMsg");
-  el.className = "msg on " + (tipo || "");
-  el.textContent = txt;
-}
-function cadMsgOff() { $("cadMsg").className = "msg"; $("cadMsg").textContent = ""; }
-function pintarSync(ok) {
-  const el = $("sync");
-  el.className = "sync " + (ok ? "on" : "off");
-  el.textContent = ok ? "● OK" : "○ OFF";
-}
-function pnLegivel(pn) {
-  const s = String(pn == null ? "" : pn);
-  const m = s.match(/0{4,}$/);
-  if (m && (s.length - m[0].length) >= 6) return s.slice(0, m.index);
+function alnum(t){ return up(t).replace(/[^A-Z0-9]/g,""); }
+function pnLegivel(pn){
+  var s = String(pn || ""), m = s.match(/0{4,}$/);
+  if(m && (s.length - m[0].length) >= 6) return s.slice(0, m.index);
   return s;
 }
-
-/* =======================================================================
-   LOGIN
-   ======================================================================= */
-function setLoginType(type) {
-  loginMode = type;
-  const bu = $("btnLoginUser");
-  const be = $("btnLoginEmail");
-  const lbl = $("lblLogin");
-  const inp = $("logUser");
-  if (!bu || !be) return;
-  if (type === "USER") {
-    bu.classList.add("on");
-    be.classList.remove("on");
-    if (lbl) lbl.textContent = "Usuário";
-    if (inp) inp.placeholder = "";
-  } else {
-    be.classList.add("on");
-    bu.classList.remove("on");
-    if (lbl) lbl.textContent = "E-mail";
-    if (inp) inp.placeholder = "";
-  }
-}
-function formatarEmail(valor) {
-  let v = String(valor == null ? "" : valor).trim().toLowerCase();
-  if (!v) return v;
-  if (loginMode === "USER" || v.indexOf("@") === -1) {
-    v = v.replace(/[^a-z0-9._-]/g, "");
-    return v + DOMINIO;
-  }
-  return v;
-}
-function mostrarTelaLogin() {
-  $("tela-login").className = "on";
-  $("userbox").className = "userbox";
-  try { $("logSenha").value = ""; } catch (e) {}
-  logMsgOff();
-  setTimeout(function () {
-    try { $("logUser").focus(); } catch (e) {}
-  }, 180);
-}
-function esconderTelaLogin() {
-  $("tela-login").className = "";
-  $("userbox").className = "userbox on";
-  $("hdrNome").textContent = operadorLogado.nome || "—";
-  $("hdrSub").textContent = "TURNO " + (operadorLogado.turno || "A") + " · " +
-                            (operadorLogado.usuario || "");
-  if (operadorLogado.nome) $("fResp").value = operadorLogado.nome;
-}
-function resolverOperador(emailAutenticado) {
-  const email = low(emailAutenticado);
-  const usuarioDoEmail = email.split("@")[0];
-  return db.ref(REF_OPERADORES).once("value").then(function (snap) {
-    const cru = snap.val() || {};
-    let achado = null;
-    Object.keys(cru).forEach(function (k) {
-      const o = cru[k];
-      if (!o) return;
-      if (typeof o === "string") {
-        if (low(o) === usuarioDoEmail || low(o) === email) achado = { nome: o };
-        return;
-      }
-      if (typeof o !== "object") return;
-      const e = low(o.email || "");
-      const u = low(o.usuario || "");
-      const n = low(o.nome || "");
-      if ((e && e === email) || (u && u === usuarioDoEmail) || (n && n === usuarioDoEmail)) {
-        achado = o;
-      }
-    });
-    return achado;
-  }).catch(function () { return null; });
-}
-function aplicarOperador(perfil, emailAutenticado) {
-  const usuarioDoEmail = low(emailAutenticado).split("@")[0];
-  if (perfil) {
-    operadorLogado = {
-      usuario: low(perfil.usuario || usuarioDoEmail),
-      nome: up(perfil.nome || perfil.usuario || usuarioDoEmail),
-      turno: up(perfil.turno || "A") || "A",
-      email: low(emailAutenticado)
-    };
-  } else {
-    operadorLogado = {
-      usuario: usuarioDoEmail,
-      nome: up(usuarioDoEmail.replace(/[._-]+/g, " ")),
-      turno: "A",
-      email: low(emailAutenticado)
-    };
-  }
-  estaLogado = true;
-  esconderTelaLogin();
-  pintarResponsaveis();
-  $("bipe").focus();
-}
-function fazerLogin() {
-  if (!auth) { logMsg("Conexão não iniciada.", "erro"); return; }
-  const bruto = $("logUser").value.trim();
-  const senha = $("logSenha").value;
-  if (!bruto || !senha) { logMsg("Preencha usuário e senha.", "erro"); return; }
-  const emailFinal = formatarEmail(bruto);
-  const btn = $("btnEntrar");
-  btn.disabled = true;
-  btn.textContent = "ENTRANDO...";
-  logMsgOff();
-  auth.signInWithEmailAndPassword(emailFinal, senha).then(function (cred) {
-    btn.disabled = false;
-    btn.textContent = "ENTRAR";
-    logMsgOff();
-    return cred.user.email;
-  }).catch(function (error) {
-    btn.disabled = false;
-    btn.textContent = "ENTRAR";
-    const cod = error && error.code ? error.code : "";
-    if (cod === "auth/invalid-credential" || cod === "auth/wrong-password" ||
-        cod === "auth/user-not-found" || cod === "auth/invalid-email") {
-      logMsg("Usuário ou senha incorretos.", "erro");
-    } else if (cod === "auth/too-many-requests") {
-      logMsg("Muitas tentativas. Aguarde um minuto.", "erro");
-    } else {
-      logMsg("Erro: " + (error && error.message ? error.message : cod), "erro");
-    }
-    $("logSenha").value = "";
-    $("logSenha").focus();
-  });
-}
-function abrirModalAcesso() {
-  $("cadUsuario").value = $("logUser").value.trim();
-  $("cadSenha").value = "";
-  cadMsgOff();
-  $("modalAcesso").className = "overlay on";
-  setTimeout(function () { try { $("cadUsuario").focus(); } catch (e) {} }, 150);
-}
-function fecharModalAcesso() {
-  $("modalAcesso").className = "overlay";
-  cadMsgOff();
-}
-function criarAcesso() {
-  if (!db || !auth) { cadMsg("Conexão não iniciada.", "erro"); return; }
-  const bruto = $("cadUsuario").value.trim();
-  const senha = $("cadSenha").value;
-  if (!bruto || !senha) { cadMsg("Preencha usuário e senha.", "erro"); return; }
-  if (senha.length < 6) { cadMsg("A senha precisa ter ao menos 6 caracteres.", "erro"); return; }
-  const emailFinal = formatarEmail(bruto);
-  const usuarioAlvo = low(bruto);
-  const btn = $("btnValidar");
-  btn.disabled = true;
-  btn.textContent = "VALIDANDO...";
-  cadMsgOff();
-  db.ref(REF_OPERADORES).once("value").then(function (snap) {
-    const cru = snap.val() || {};
-    let autorizado = false;
-    Object.keys(cru).forEach(function (k) {
-      const o = cru[k];
-      if (!o) return;
-      if (typeof o === "string") {
-        if (low(o) === usuarioAlvo) autorizado = true;
-        return;
-      }
-      if (typeof o !== "object") return;
-      const e = low(o.email || "");
-      const u = low(o.usuario || "");
-      const n = low(o.nome || "");
-      if ((u && u === usuarioAlvo) || (e && e === usuarioAlvo) ||
-          (e && e === low(emailFinal)) || (n && n === usuarioAlvo)) {
-        autorizado = true;
-      }
-    });
-    if (!autorizado) {
-      btn.disabled = false;
-      btn.textContent = "VALIDAR";
-      cadMsg("Operador não encontrado em cadastros/operadores.", "erro");
-      return;
-    }
-    return auth.createUserWithEmailAndPassword(emailFinal, senha).then(function () {
-      btn.disabled = false;
-      btn.textContent = "VALIDAR";
-      fecharModalAcesso();
-      logMsg("Acesso criado. Entrando...", "ok");
-    });
-  }).catch(function (error) {
-    btn.disabled = false;
-    btn.textContent = "VALIDAR";
-    const cod = error && error.code ? error.code : "";
-    if (cod === "auth/email-already-in-use") {
-      cadMsg("Este acesso já existe. Use ENTRAR.", "erro");
-    } else if (cod === "auth/weak-password") {
-      cadMsg("A senha precisa ter ao menos 6 caracteres.", "erro");
-    } else if (String(error && error.message).toLowerCase().indexOf("permission") > -1) {
-      cadMsg("Sem permissão de leitura em operadores.", "erro");
-    } else {
-      cadMsg("Erro: " + (error && error.message ? error.message : cod), "erro");
-    }
-  });
-}
-function sair() {
-  if (!confirm("Sair do sistema?")) return;
-  if (auth) {
-    auth.signOut().then(function () {
-      operadorLogado = { usuario: "", nome: "", turno: "A", email: "" };
-      estaLogado = false;
-      $("hdrNome").textContent = "—";
-      $("fResp").value = "";
-      mostrarTelaLogin();
-    });
-  }
-}
-
-/* =======================================================================
-   FIREBASE
-   ======================================================================= */
-function listaDe(cru) {
-  const out = [];
-  if (!cru || typeof cru !== "object") return out;
-  Object.keys(cru).forEach(function (k) {
-    const v = cru[k];
-    if (v && typeof v === "object") {
-      const item = Object.assign({}, v);
-      item._id = k;
-      out.push(item);
-    }
-  });
-  return out;
-}
-function normalizarProduto(p) {
-  if (!p || typeof p !== "object") return null;
-  const pn = up(p.partNumber || p.pn);
-  if (!pn) return null;
-  return {
-    pn: pn,
-    descricao: up(p.descricao),
-    fornecedor: up(p.fornecedor),
-    codigoFornecedor: up(p.codigoFornecedor),
-    multiploCaixa: Number(p.multiploCaixa) || 0,
-    multiploPallet: Number(p.multiploPallet) || 0
-  };
-}
-function conectar() {
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
-    db = firebase.database();
-    auth = firebase.auth();
-    try { auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) {}
-
-    auth.onAuthStateChanged(function (user) {
-      if (user && user.email) {
-        resolverOperador(user.email).then(function (perfil) {
-          aplicarOperador(perfil, user.email);
-        });
-      } else {
-        estaLogado = false;
-        operadorLogado = { usuario: "", nome: "", turno: "A", email: "" };
-        $("hdrNome").textContent = "—";
-        $("fResp").value = "";
-        mostrarTelaLogin();
-      }
-    });
-
-    db.ref(REF_PRODUTOS).on("value", function (snap) {
-      produtos = listaDe(snap.val())
-        .map(normalizarProduto)
-        .filter(Boolean)
-        .sort(function (a, b) { return a.pn.localeCompare(b.pn); });
-      pintarSync(true);
-    }, function () { pintarSync(false); });
-
-    db.ref(REF_RESPONS).on("value", function (snap) {
-      responsaveis = listaDe(snap.val())
-        .map(function (r) { return { nome: r.nome || "" }; })
-        .filter(function (r) { return r.nome; })
-        .sort(function (a, b) { return up(a.nome).localeCompare(up(b.nome)); });
-      pintarResponsaveis();
-    }, function () {});
-
-    db.ref(REF_LEITURAS).on("value", function (snap) {
-      leituras = listaDe(snap.val()).sort(function (a, b) {
-        return Number(a.criado || 0) - Number(b.criado || 0);
-      });
-      pintarLeituras();
-      pintarSync(true);
-    }, function () { pintarSync(false); });
-
-  } catch (e) {
-    pintarSync(false);
-    msg("Firebase não inicializou: " + e.message, "erro");
-  }
-}
-
-/* =======================================================================
-   PARSERS
-   ======================================================================= */
-function detectarTipo(bruto) {
-  const cru = String(bruto == null ? "" : bruto).trim();
-  if (!cru) return "desconhecido";
-  if (/^[0-9]+\s*_/.test(cru)) return "cation";
-  const t = soAlnum(cru);
-  if (!t) return "desconhecido";
-  if (t.indexOf("PRID") === 0) return "fornecedor";
-  if (/^P\d{6}0{4,}/.test(t)) return "mando";
-  if (/^P0{6,}/.test(t) && t.length >= 20) return "mando";
-  if (t.length >= 24 && /\d{6}$/.test(t)) return "mando";
-  if (/^\d{4,12}$/.test(t)) return "fornecedor";
+function detectarTipo(b){
+  var c = String(b || "").trim();
+  if(!c) return "desconhecido";
+  if(/^[0-9]+\s*_/.test(c)) return "cation";
+  var t = alnum(c);
+  if(!t) return "desconhecido";
+  if(t.indexOf("PRID") === 0) return "fornecedor";
+  if(/^P\d{6}0{4,}/.test(t)) return "mando";
+  if(/^P0{6,}/.test(t) && t.length >= 20) return "mando";
+  if(t.length >= 24 && /\d{6}$/.test(t)) return "mando";
+  if(/^\d{4,12}$/.test(t)) return "fornecedor";
   return "desconhecido";
 }
-function parseMando(bruto) {
-  const t = soAlnum(bruto);
-  if (!t) return null;
-  let corpo = t.charAt(0) === "P" ? t.slice(1) : t;
-  let fornecedorCodigo = "";
-  const mForn = corpo.match(/^(\d{6})(?=0{4,})/);
-  if (mForn && mForn[1].replace(/0/g, "") !== "") {
-    fornecedorCodigo = mForn[1];
-    corpo = corpo.slice(6);
-  }
-  let m = corpo.match(/([A-Z]{2,10})0*(\d{1,6})$/);
-  if (!m) m = corpo.match(/([A-Z][A-Z0-9]{1,9})0*(\d{1,6})$/);
-  if (!m) return null;
-  const qtd = parseInt(m[2], 10);
-  if (!qtd || qtd <= 0) return null;
-  let resto = corpo.slice(0, m.index).replace(/^0+/, "");
-  if (!resto) return null;
-  return {
-    tipo: "mando",
-    pn: resto,
-    lote: m[1],
-    quantidade: String(qtd),
-    fornecedorCodigo: fornecedorCodigo,
-    fornecedor: resolverFornecedor(fornecedorCodigo),
-    bruto: t
-  };
+function parseMando(b){
+  var t = alnum(b);
+  if(!t) return null;
+  var corpo = t.charAt(0) === "P" ? t.slice(1) : t, cod = "";
+  var mf = corpo.match(/^(\d{6})(?=0{4,})/);
+  if(mf && mf[1].replace(/0/g,"")){ cod = mf[1]; corpo = corpo.slice(6); }
+  var m = corpo.match(/([A-Z]{2,10})0*(\d{1,6})$/);
+  if(!m) m = corpo.match(/([A-Z][A-Z0-9]{1,9})0*(\d{1,6})$/);
+  if(!m) return null;
+  var q = parseInt(m[2],10);
+  if(!q || q <= 0) return null;
+  var resto = corpo.slice(0, m.index).replace(/^0+/,"");
+  if(!resto) return null;
+  return { tipo:"mando", pn:resto, lote:m[1], quantidade:String(q),
+           fornecedorCodigo:cod, fornecedor:fornPorCodigo(cod) };
 }
-function parseCation(bruto) {
-  const t = String(bruto == null ? "" : bruto).trim().toUpperCase();
-  const i = t.indexOf("_");
-  if (i < 0) return null;
-  const qtdTxt = t.slice(0, i).replace(/[^0-9]/g, "");
-  if (!qtdTxt) return null;
-  const qtd = parseInt(qtdTxt, 10);
-  if (!qtd || qtd <= 0) return null;
-  let pn = t.slice(i + 1).replace(/_/g, "").replace(/[^A-Z0-9.\-\/]/g, "");
-  pn = pn.replace(/^0+/, "").trim();
-  if (!pn) return null;
-  return {
-    tipo: "cation",
-    pn: pn,
-    lote: null,
-    quantidade: String(qtd),
-    fornecedorCodigo: "",
-    fornecedor: "",
-    bruto: t
-  };
+function parseCation(b){
+  var t = String(b || "").trim().toUpperCase();
+  var i = t.indexOf("_");
+  if(i < 0) return null;
+  var qt = t.slice(0,i).replace(/[^0-9]/g,"");
+  if(!qt) return null;
+  var q = parseInt(qt,10);
+  if(!q || q <= 0) return null;
+  var pn = t.slice(i+1).replace(/_/g,"").replace(/[^A-Z0-9.\-\/]/g,"").replace(/^0+/,"").trim();
+  if(!pn) return null;
+  return { tipo:"cation", pn:pn, lote:null, quantidade:String(q),
+           fornecedorCodigo:"", fornecedor:"" };
 }
-const FORMATOS_FORNECEDOR = {
-  DASOL:  [/PRID[^A-Z0-9]*([A-Z0-9]{3,20})/],
-  CATION: [/PRID[^A-Z0-9]*([A-Z0-9]{3,20})/]
-};
-const PADROES_GENERICOS = [
-  /PRID[^A-Z0-9]*([A-Z0-9]{3,20})/,
-  /LOTE[^A-Z0-9]*([A-Z0-9]{3,20})/,
-  /LOT[^A-Z0-9]*([A-Z0-9]{3,20})/
-];
-function parseFornecedor(bruto) {
-  const t = up(bruto);
-  if (!t) return null;
-  let forn, pads, i, m;
-  for (forn in FORMATOS_FORNECEDOR) {
-    pads = FORMATOS_FORNECEDOR[forn];
-    for (i = 0; i < pads.length; i++) {
-      m = t.match(pads[i]);
-      if (m) return { tipo: "fornecedor", lote: m[1], fornecedor: forn, bruto: t };
-    }
+function parseFornecedor(b){
+  var t = up(b);
+  if(!t) return null;
+  var pads = [/PRID[^A-Z0-9]*([A-Z0-9]{3,20})/,
+              /LOTE[^A-Z0-9]*([A-Z0-9]{3,20})/,
+              /LOT[^A-Z0-9]*([A-Z0-9]{3,20})/];
+  for(var i=0;i<pads.length;i++){
+    var m = t.match(pads[i]);
+    if(m) return { tipo:"fornecedor", lote:m[1], fornecedor:"?" };
   }
-  for (i = 0; i < PADROES_GENERICOS.length; i++) {
-    m = t.match(PADROES_GENERICOS[i]);
-    if (m) return { tipo: "fornecedor", lote: m[1], fornecedor: "?", bruto: t };
-  }
-  let limpo = t.replace(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g, " ");
-  limpo = limpo.replace(/\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}/g, " ");
-  const achados = limpo.match(/(?<!\d)\d{4,12}(?!\d)/g);
-  if (achados && achados.length) {
-    achados.sort(function (a, b) { return b.length - a.length; });
-    return { tipo: "fornecedor", lote: achados[0], fornecedor: "?", bruto: t };
-  }
+  var lp = t.replace(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g," ")
+            .replace(/\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}/g," ");
+  var ach = (lp.match(/(?<!\d)(\d{4,12})(?!\d)/g) || []).sort(function(a,b){ return b.length - a.length; });
+  if(ach.length) return { tipo:"fornecedor", lote:ach[0], fornecedor:"?" };
   return null;
 }
-
-/* =======================================================================
-   RESOLVER PN
-   ======================================================================= */
-function resolverPn(pnBruto) {
-  const alvo = soAlnum(pnBruto);
-  if (!alvo || !produtos.length) {
-    return { produto: null, motivo: "vazio", candidatos: [] };
-  }
-  const bases = [alvo];
-  const sem = alvo.replace(/0+$/, "");
-  if (sem && sem !== alvo && sem.length >= 5) bases.push(sem);
-  const avaliados = [];
-  produtos.forEach(function (p) {
-    const np = soAlnum(p.pn);
-    if (!np) return;
-    let nivel = 0;
-    let comumMax = 0;
-    for (let b = 0; b < bases.length; b++) {
-      const base = bases[b];
-      if (np === base) { nivel = 3; comumMax = np.length; break; }
-      const limite = Math.min(np.length, base.length);
-      let comum = 0;
-      while (comum < limite && np.charAt(comum) === base.charAt(comum)) comum++;
-      if (comum > comumMax) comumMax = comum;
-      if (comum === limite) nivel = Math.max(nivel, 2);
+function resolverPn(pnB){
+  var alvo = alnum(pnB);
+  if(!alvo || !PRODUTOS.length) return { produto:null, motivo:"vazio", candidatos:[] };
+  var bases = [alvo], sem = alvo.replace(/0+$/,"");
+  if(sem && sem !== alvo && sem.length >= 5) bases.push(sem);
+  var av = [];
+  PRODUTOS.forEach(function(p){
+    var np = alnum(p.pn);
+    if(!np) return;
+    var nivel = 0, comumMax = 0;
+    for(var j=0;j<bases.length;j++){
+      var base = bases[j];
+      if(np === base){ nivel = 3; comumMax = np.length; break; }
+      var lim = Math.min(np.length, base.length), c = 0;
+      while(c < lim && np[c] === base[c]) c++;
+      if(c > comumMax) comumMax = c;
+      if(c === lim) nivel = Math.max(nivel, 2);
     }
-    if (nivel === 0 && comumMax >= 8 && comumMax >= np.length * 0.65) nivel = 1;
-    if (nivel === 0) return;
-    avaliados.push({ nivel: nivel, cobertura: comumMax / np.length, comum: comumMax, p: p });
+    if(nivel === 0 && comumMax >= 8 && comumMax >= np.length * 0.65) nivel = 1;
+    if(nivel === 0) return;
+    av.push({ nivel:nivel, cobertura:comumMax/np.length, comum:comumMax, p:p });
   });
-  if (!avaliados.length) return { produto: null, motivo: "nenhum", candidatos: [] };
-  avaliados.sort(function (a, b) {
-    if (a.nivel !== b.nivel) return b.nivel - a.nivel;
-    if (Math.abs(a.cobertura - b.cobertura) > 0.001) return b.cobertura - a.cobertura;
-    if (a.comum !== b.comum) return b.comum - a.comum;
-    return a.p.pn.length - b.p.pn.length;
+  if(!av.length) return { produto:null, motivo:"nenhum", candidatos:[] };
+  av.sort(function(a,b){
+    return b.nivel - a.nivel || b.cobertura - a.cobertura ||
+           b.comum - a.comum || a.p.pn.length - b.p.pn.length;
   });
-  const topo = avaliados[0];
-  const empatados = avaliados.filter(function (x) {
+  var topo = av[0];
+  var emp = av.filter(function(x){
     return x.nivel === topo.nivel && Math.abs(x.cobertura - topo.cobertura) < 0.02;
-  }).map(function (x) { return x.p; });
-  if (empatados.length === 1) {
-    const motivo = topo.nivel === 3 ? "exato" : (topo.nivel === 2 ? "prefixo" : "comum");
-    return { produto: topo.p, motivo: motivo, candidatos: [] };
-  }
-  empatados.sort(function (a, b) { return a.pn.length - b.pn.length; });
-  return { produto: empatados[0], motivo: "multiplo", candidatos: empatados.slice(0, 6) };
+  }).map(function(x){ return x.p; });
+  if(emp.length === 1) return { produto:topo.p, motivo:"ok", candidatos:[] };
+  emp.sort(function(a,b){ return a.pn.length - b.pn.length; });
+  return { produto:emp[0], motivo:"multiplo", candidatos:emp.slice(0,6) };
 }
 
-/* =======================================================================
-   PROCESSAR ETIQUETA
-   ======================================================================= */
-function processarEtiqueta(texto) {
-  const bruto = String(texto == null ? "" : texto).replace(/[\x00-\x1F\x7F]/g, "").trim();
-  if (!bruto) return;
-  const modo = $("modo").value;
-  const tipo = (!modo || modo === "auto") ? detectarTipo(bruto) : modo;
+function msg(txt, tipo){
+  var el = $("msg");
+  el.className = "msg on " + (tipo || "");
+  el.textContent = txt;
+}
+function msgOff(){ $("msg").className = "msg"; $("msg").textContent = ""; }
+function pintarSync(ok){
+  $("sync").className = "sync " + (ok ? "on" : "off");
+  $("sync").textContent = ok ? "● OK" : "○ OFF";
+}
 
-  if (tipo === "cation") {
-    const d = parseCation(bruto);
-    if (!d) { msg("Código CATiON inválido.", "erro"); return; }
-    aplicarCation(d);
+function carregarProdutos(){
+  return A.carregarSync(A.REF.produtos).then(function(r){
+    if(r.erro) return PRODUTOS;
+    var out = [];
+    A.lista(r.dados).forEach(function(b){
+      if(!b || typeof b !== "object") return;
+      var pn = up(b.partNumber || b.pn);
+      if(!pn) return;
+      out.push({ pn:pn, descricao:up(b.descricao), fornecedor:up(b.fornecedor),
+                 codigoFornecedor:up(b.codigoFornecedor),
+                 multiploCaixa:Number(b.multiploCaixa) || 0 });
+    });
+    out.sort(function(a,b){ return a.pn.localeCompare(b.pn); });
+    return out;
+  });
+}
+function carregarLeituras(){
+  return A.carregarSync(A.REF.leituras).then(function(r){
+    if(r.erro) return LEITURAS;
+    var out = [], cru = r.dados;
+    if(cru && typeof cru === "object"){
+      Object.keys(cru).forEach(function(k){
+        var v = cru[k];
+        if(v && typeof v === "object"){ v.__id = k; out.push(v); }
+      });
+    }
+    out.sort(function(a,b){ return Number(a.criado||0) - Number(b.criado||0); });
+    return out;
+  });
+}
+function carregarTudo(){
+  return Promise.all([carregarProdutos(), carregarLeituras()]).then(function(res){
+    PRODUTOS = res[0];
+    LEITURAS = res[1];
+    pintarLeituras();
+    pintarResponsaveis();
+    pintarSync(true);
+    if(!$("fData").value) $("fData").value = A.hoje();
+  }).catch(function(){ pintarSync(false); });
+}
+
+function pintarLeituras(){
+  var tb = $("corpo");
+  tb.innerHTML = "";
+  $("tagCount").textContent = LEITURAS.length;
+  if(!LEITURAS.length){
+    tb.innerHTML = '<tr><td colspan="9" class="vazio">Nenhum registro</td></tr>';
     return;
   }
-  if (tipo === "mando") {
-    const d = parseMando(bruto);
-    if (!d) { msg("Etiqueta Mando inválida.", "erro"); return; }
-    aplicarMando(d);
-    return;
+  var frag = document.createDocumentFragment();
+  LEITURAS.forEach(function(le){
+    var tr = document.createElement("tr");
+    var cels = [le.part_number || "", le.descricao || "", le.quantidade || "",
+                le.lote_mando || "", le.lote_fornecedor || "", le.fornecedor || "",
+                A.dataBr(le.data_entrada), le.responsavel || ""];
+    cels.forEach(function(v, i){
+      var td = document.createElement("td");
+      td.textContent = v;
+      if(i === 0) td.className = "mono";
+      if((i === 3 || i === 4) && v === NA) td.style.color = "#7a5a00";
+      tr.appendChild(td);
+    });
+    var tdX = document.createElement("td");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini";
+    b.textContent = "×";
+    b.style.padding = "2px 7px";
+    b.addEventListener("click", function(){ excluirLeitura(le); });
+    tdX.appendChild(b);
+    tr.appendChild(tdX);
+    frag.appendChild(tr);
+  });
+  tb.appendChild(frag);
+}
+function pintarResponsaveis(){ /* coleção removida nesta versão */ }
+
+function pintarCandidatos(cands){
+  var box = $("cands");
+  box.innerHTML = "";
+  if(!cands || !cands.length) return;
+  cands.forEach(function(p){
+    var div = document.createElement("div");
+    div.className = "cand";
+    var a = document.createElement("div");
+    a.className = "pn"; a.textContent = p.pn;
+    var b = document.createElement("div");
+    b.className = "ds"; b.textContent = p.descricao || "";
+    div.appendChild(a); div.appendChild(b);
+    div.addEventListener("click", function(){
+      $("fPn").value = p.pn;
+      $("fDesc").value = p.descricao || "";
+      if(!$("fForn").value.trim()){
+        $("fForn").value = p.fornecedor || fornPorCodigo(p.codigoFornecedor) || "";
+      }
+      box.innerHTML = "";
+      $("fBusca").value = "";
+      $("fQtd").focus();
+    });
+    box.appendChild(div);
+  });
+}
+function buscarProduto(termo, limite){
+  limite = limite || 12;
+  var t = up(termo);
+  if(!t) return { exato:null, candidatos:[] };
+  for(var i=0;i<PRODUTOS.length;i++){
+    if(PRODUTOS[i].pn === t) return { exato:PRODUTOS[i], candidatos:[] };
   }
-  if (tipo === "fornecedor") {
-    const d = parseFornecedor(bruto);
-    if (!d) { msg("Etiqueta de fornecedor inválida.", "erro"); return; }
-    aplicarFornecedor(d);
-    return;
+  var tl = t.toLowerCase(), ach = [];
+  PRODUTOS.forEach(function(p){
+    var pn = p.pn.toLowerCase(), ds = (p.descricao || "").toLowerCase();
+    if(pn.indexOf(tl) >= 0) ach.push({ pri: pn.indexOf(tl) === 0 ? 0 : 1, p:p });
+    else if(ds.indexOf(tl) >= 0) ach.push({ pri:2, p:p });
+  });
+  ach.sort(function(a,b){
+    if(a.pri !== b.pri) return a.pri - b.pri;
+    return a.p.pn.localeCompare(b.p.pn);
+  });
+  return { exato:null, candidatos: ach.slice(0, limite).map(function(x){ return x.p; }) };
+}
+
+function processarEtiqueta(texto){
+  var bruto = String(texto == null ? "" : texto).replace(/[\x00-\x1F\x7F]/g,"").trim();
+  if(!bruto) return;
+  var modo = $("modo").value;
+  var tipo = (!modo || modo === "auto") ? detectarTipo(bruto) : modo;
+  if(tipo === "cation"){
+    var dc = parseCation(bruto);
+    if(!dc){ msg("Código CATiON inválido.", "erro"); return; }
+    aplicarCation(dc); return;
+  }
+  if(tipo === "mando"){
+    var dm = parseMando(bruto);
+    if(!dm){ msg("Etiqueta Mando inválida.", "erro"); return; }
+    aplicarMando(dm); return;
+  }
+  if(tipo === "fornecedor"){
+    var df = parseFornecedor(bruto);
+    if(!df){ msg("Etiqueta de fornecedor inválida.", "erro"); return; }
+    aplicarFornecedor(df); return;
   }
   msg("Código não reconhecido.", "erro");
 }
-function aplicarMando(d) {
-  const r = resolverPn(d.pn);
-  const p = r.produto;
+function aplicarMando(d){
+  var r = resolverPn(d.pn), p = r.produto;
   $("fPn").value = p ? p.pn : pnLegivel(d.pn);
   $("fDesc").value = p ? p.descricao : "";
-  $("fForn").value = d.fornecedor || (p ? p.fornecedor : "");
+  var fornEtiqueta = d.fornecedor || "";
+  var fornCadastro = p ? (p.fornecedor || fornPorCodigo(p.codigoFornecedor)) : "";
+  $("fForn").value = fornEtiqueta || fornCadastro;
   $("fQtd").value = d.quantidade;
   $("fLoteM").value = d.lote || "";
-  if (!$("fData").value) $("fData").value = hoje();
-
-  if (p) {
-    if (r.motivo === "multiplo") {
+  if(!$("fData").value) $("fData").value = A.hoje();
+  if(p){
+    if(r.motivo === "multiplo"){
       msg("PN ambíguo. Confirme abaixo.", "aviso");
       pintarCandidatos(r.candidatos);
       return;
     }
-    msg("Mando lido.", "ok");
+    msg(!fornEtiqueta && fornCadastro
+      ? "Mando lido. Fornecedor veio do cadastro."
+      : "Mando lido.", "ok");
   } else {
     msg("PN não cadastrado.", "aviso");
   }
   $("fLoteF").focus();
 }
-function aplicarCation(d) {
-  const r = resolverPn(d.pn);
-  const p = r.produto;
+function aplicarCation(d){
+  var r = resolverPn(d.pn), p = r.produto;
   $("fPn").value = p ? p.pn : d.pn;
   $("fDesc").value = p ? p.descricao : "";
-  if (!$("fForn").value && p) $("fForn").value = p.fornecedor || "";
+  if(!$("fForn").value && p){
+    $("fForn").value = p.fornecedor || fornPorCodigo(p.codigoFornecedor) || "";
+  }
   $("fQtd").value = d.quantidade;
-  if (!$("fData").value) $("fData").value = hoje();
-
-  if (p) {
-    if (r.motivo === "multiplo") {
+  if(!$("fData").value) $("fData").value = A.hoje();
+  if(p){
+    if(r.motivo === "multiplo"){
       msg("PN ambíguo. Confirme abaixo.", "aviso");
       pintarCandidatos(r.candidatos);
       return;
@@ -1098,259 +596,135 @@ function aplicarCation(d) {
   }
   $("fLoteF").focus();
 }
-function aplicarFornecedor(d) {
+function aplicarFornecedor(d){
   $("fLoteF").value = d.lote || "";
-  if (d.fornecedor && d.fornecedor !== "?" && !$("fForn").value.trim()) {
+  if(d.fornecedor && d.fornecedor !== "?" && !$("fForn").value.trim()){
     $("fForn").value = d.fornecedor;
   }
-  if (!$("fData").value) $("fData").value = hoje();
+  if(!$("fData").value) $("fData").value = A.hoje();
   msg("Lote do fornecedor aplicado.", "ok");
-  if (!$("fPn").value.trim()) $("bipe").focus();
-  else $("fLoteF").focus();
+  if(!$("fPn").value.trim()) $("bipe").focus(); else $("fLoteF").focus();
 }
 
-/* =======================================================================
-   BUSCA
-   ======================================================================= */
-function buscarProduto(termo, limite) {
-  limite = limite || 12;
-  const t = up(termo);
-  if (!t) return { exato: null, candidatos: [] };
-  for (let i = 0; i < produtos.length; i++) {
-    if (produtos[i].pn === t) return { exato: produtos[i], candidatos: [] };
-  }
-  const lowT = t.toLowerCase();
-  const achados = [];
-  produtos.forEach(function (p) {
-    const pn = p.pn.toLowerCase();
-    const ds = (p.descricao || "").toLowerCase();
-    if (pn.indexOf(lowT) > -1) achados.push({ pri: pn.indexOf(lowT) === 0 ? 0 : 1, p: p });
-    else if (ds.indexOf(lowT) > -1) achados.push({ pri: 2, p: p });
-  });
-  achados.sort(function (a, b) {
-    if (a.pri !== b.pri) return a.pri - b.pri;
-    return a.p.pn.localeCompare(b.p.pn);
-  });
-  return {
-    exato: null,
-    candidatos: achados.slice(0, limite).map(function (x) { return x.p; })
-  };
-}
-function pintarCandidatos(cands) {
-  const box = $("cands");
-  box.innerHTML = "";
-  if (!cands || !cands.length) return;
-  cands.forEach(function (p) {
-    const div = document.createElement("div");
-    div.className = "cand";
-    const a = document.createElement("div");
-    a.className = "pn";
-    a.textContent = p.pn;
-    const b = document.createElement("div");
-    b.className = "ds";
-    b.textContent = p.descricao || "";
-    div.appendChild(a);
-    div.appendChild(b);
-    div.addEventListener("click", function () {
-      $("fPn").value = p.pn;
-      $("fDesc").value = p.descricao || "";
-      if (!$("fForn").value.trim() && p.fornecedor) $("fForn").value = p.fornecedor;
-      box.innerHTML = "";
-      $("fBusca").value = "";
-      $("fQtd").focus();
-    });
-    box.appendChild(div);
-  });
-}
+function adicionar(limparDepois){
+  if(!SES || !SES.usuario){ A.toast("Faça login."); return; }
+  var pn = $("fPn").value.trim(), ds = $("fDesc").value.trim();
+  if(!pn && !ds){ msg("Informe o part number.", "erro"); $("bipe").focus(); return; }
+  var resp = $("fResp").value.trim() || ((SES && SES.nome) || "");
+  $("fResp").value = resp;
+  if(!resp){ msg("Informe o responsável.", "erro"); $("fResp").focus(); return; }
+  if(!$("fData").value) $("fData").value = A.hoje();
 
-/* =======================================================================
-   RESPONSÁVEIS
-   ======================================================================= */
-function pintarResponsaveis() {
-  const dl = $("listaResp");
-  dl.innerHTML = "";
-  const nomes = {};
-  responsaveis.forEach(function (r) {
-    if (!r.nome) return;
-    nomes[up(r.nome)] = r.nome;
-  });
-  if (operadorLogado.nome) nomes[up(operadorLogado.nome)] = operadorLogado.nome;
-  Object.keys(nomes).sort().forEach(function (k) {
-    const o = document.createElement("option");
-    o.value = nomes[k];
-    dl.appendChild(o);
-  });
-  if (operadorLogado.nome && !$("fResp").value.trim()) {
-    $("fResp").value = operadorLogado.nome;
-  }
-}
-
-/* =======================================================================
-   TABELA
-   ======================================================================= */
-function pintarLeituras() {
-  const tb = $("corpo");
-  tb.innerHTML = "";
-  $("tagCount").textContent = leituras.length;
-  if (!leituras.length) {
-    tb.innerHTML = '<tr><td colspan="9" class="vazio">Nenhum registro</td></tr>';
-    return;
-  }
-  const frag = document.createDocumentFragment();
-  leituras.forEach(function (le) {
-    const tr = document.createElement("tr");
-    const cels = [
-      le.part_number || "",
-      le.descricao || "",
-      le.quantidade || "",
-      le.lote_mando || "",
-      le.lote_fornecedor || "",
-      le.fornecedor || "",
-      le.data_entrada || "",
-      le.responsavel || ""
-    ];
-    cels.forEach(function (v, i) {
-      const td = document.createElement("td");
-      td.textContent = v;
-      if (i === 0) td.className = "mono";
-      if ((i === 3 || i === 4) && v === NA) td.style.color = "#7a5a00";
-      tr.appendChild(td);
-    });
-    const tdX = document.createElement("td");
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "mini";
-    b.textContent = "×";
-    b.style.padding = "2px 7px";
-    b.addEventListener("click", function () { excluirLeitura(le); });
-    tdX.appendChild(b);
-    tr.appendChild(tdX);
-    frag.appendChild(tr);
-  });
-  tb.appendChild(frag);
-}
-function excluirLeitura(le) {
-  if (!le._id || !db) return;
-  if (!confirm("Remover esta linha?")) return;
-  db.ref(REF_LEITURAS + "/" + le._id).remove().catch(function (e) {
-    msg("Falha ao excluir: " + e.message, "erro");
-  });
-}
-function limparLista() {
-  if (!leituras.length || !db) return;
-  if (!confirm("Remover todos os " + leituras.length + " registros?")) return;
-  db.ref(REF_LEITURAS).remove().catch(function (e) {
-    msg("Falha ao limpar: " + e.message, "erro");
-  });
-}
-
-/* =======================================================================
-   ADICIONAR
-   ======================================================================= */
-function adicionar(limparDepois) {
-  if (!estaLogado) {
-    msg("Faça login.", "erro");
-    mostrarTelaLogin();
-    return;
-  }
-  if (!db) { msg("Banco não conectado.", "erro"); return; }
-  const pn = $("fPn").value.trim();
-  const ds = $("fDesc").value.trim();
-  if (!pn && !ds) {
-    msg("Informe o part number.", "erro");
-    $("bipe").focus();
-    return;
-  }
-  let resp = $("fResp").value.trim();
-  if (!resp) {
-    resp = operadorLogado.nome;
-    $("fResp").value = resp;
-  }
-  if (!resp) {
-    msg("Informe o responsável.", "erro");
-    $("fResp").focus();
-    return;
-  }
-  if (!$("fData").value) $("fData").value = hoje();
-
-  const reg = {
-    part_number: pn,
-    descricao: ds,
+  var reg = {
+    part_number: pn, descricao: ds,
     quantidade: $("fQtd").value.trim() || NA,
     lote_mando: $("fLoteM").value.trim() || NA,
     lote_fornecedor: $("fLoteF").value.trim() || NA,
-    fornecedor: $("fForn").value.trim(),
+    fornecedor: up($("fForn").value),
     data_entrada: $("fData").value,
     responsavel: resp,
-    operador_usuario: operadorLogado.usuario,
-    operador_nome: operadorLogado.nome,
-    operador_turno: operadorLogado.turno,
-    operador_email: operadorLogado.email,
+    operador_usuario: SES.usuario || "",
+    operador_nome: SES.nome || "",
     criado: Date.now(),
-    origem: ORIGEM
+    origem: "MOBILE"
   };
-  db.ref(REF_LEITURAS).push(reg).then(function () {
-    try { localStorage.setItem("inspecao_resp", resp); } catch (e) {}
+  var id = A.uid("le");
+  $("btnAdd").disabled = true;
+  $("btnAddLimpar").disabled = true;
+  A.put(A.REF.leituras + "/" + id, reg).then(function(){
+    reg.__id = id;
+    LEITURAS.push(reg);
+    pintarLeituras();
     msg("Registro salvo.", "ok");
-    if (limparDepois) limparCampos();
-  }).catch(function (e) {
-    msg("Não foi possível salvar.\n" + e.message, "erro");
+    if(limparDepois) limparCampos();
+  }).catch(function(e){
+    msg("Não foi possível salvar.\n" + (e.message || e), "erro");
+  }).then(function(){
+    $("btnAdd").disabled = false;
+    $("btnAddLimpar").disabled = false;
   });
 }
-function limparCampos() {
-  ["fPn", "fDesc", "fForn", "fQtd", "fLoteM", "fLoteF"].forEach(function (id) {
-    $(id).value = "";
-  });
-  $("fData").value = hoje();
+function limparCampos(){
+  ["fPn","fDesc","fForn","fQtd","fLoteM","fLoteF"].forEach(function(id){ $(id).value = ""; });
+  $("fData").value = A.hoje();
   $("fBusca").value = "";
   $("cands").innerHTML = "";
-  $("fResp").value = operadorLogado.nome || "";
+  $("fResp").value = (SES && SES.nome) || "";
   msgOff();
   $("bipe").focus();
 }
+function excluirLeitura(le){
+  if(!le._id){ A.toast("Registro sem chave. Recarregue."); return; }
+  if(!confirm("Remover esta linha?")) return;
+  A.del(A.REF.leituras + "/" + le._id).then(function(){
+    LEITURAS = LEITURAS.filter(function(x){ return x._id !== le._id; });
+    pintarLeituras();
+    msg("Registro removido.", "ok");
+  }).catch(function(e){
+    msg("Falha ao excluir: " + (e.message || e), "erro");
+  });
+}
+function limparLista(){
+  if(!LEITURAS.length) return;
+  if(!confirm("Remover todos os " + LEITURAS.length + " registros?")) return;
+  A.del(A.REF.leituras).then(function(){
+    LEITURAS = [];
+    pintarLeituras();
+    msg("Lista limpa.", "ok");
+  }).catch(function(e){
+    msg("Falha ao limpar: " + (e.message || e), "erro");
+  });
+}
 
-/* =======================================================================
-   CSV
-   ======================================================================= */
-function exportarCsv() {
-  if (!leituras.length) { msg("Nenhum registro.", "aviso"); return; }
-  const cab = ["PART NUMBER", "DESCRIÇÃO", "QUANTIDADE", "LOTE MANDO",
-               "LOTE FORNECEDOR", "DATA DE ENTRADA", "RESPONSÁVEL",
-               "FORNECEDOR", "OPERADOR", "TURNO"];
-  const linhas = [cab.join(";")];
-  leituras.forEach(function (le) {
-    const l = [le.part_number, le.descricao, le.quantidade, le.lote_mando,
-               le.lote_fornecedor, le.data_entrada, le.responsavel,
-               le.fornecedor, le.operador_nome, le.operador_turno];
-    linhas.push(l.map(function (v) {
-      return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+var CAB = ["PART NUMBER","DESCRIÇÃO","QUANTIDADE","LOTE MANDO",
+           "LOTE FORNECEDOR","DATA DE ENTRADA","RESPONSÁVEL",
+           "FORNECEDOR","OPERADOR"];
+var LARG = [140, 300, 70, 110, 120, 105, 130, 140, 120];
+function linhasDe(){
+  return LEITURAS.map(function(l){
+    return [l.part_number, l.descricao, l.quantidade, l.lote_mando,
+            l.lote_fornecedor, A.dataBr(l.data_entrada), l.responsavel,
+            l.fornecedor, l.operador_nome || ""];
+  });
+}
+function exportarCsv(){
+  if(!LEITURAS.length){ msg("Nenhum registro.", "aviso"); return; }
+  var t = [CAB.map(function(c){ return '"' + c + '"'; }).join(";")];
+  linhasDe().forEach(function(l){
+    t.push(l.map(function(v){
+      return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g,'""') + '"';
     }).join(";"));
   });
-  const blob = new Blob(["\ufeff" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "Inspecao_" + hoje() + ".csv";
+  var blob = new Blob(["\uFEFF" + t.join("\r\n")], { type:"text/csv;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "Inspecao_" + A.hoje() + ".csv";
+  document.body.appendChild(a);
   a.click();
-  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 3000);
+  msg("CSV gerado: Inspecao_" + A.hoje() + ".csv", "ok");
+}
+function exportarExcel(){
+  if(!LEITURAS.length){ msg("Nenhum registro.", "aviso"); return; }
+  if(!window.EXCEL){ msg("Arquivo excel.js não encontrado na pasta.", "erro"); return; }
+  try{
+    var nome = window.EXCEL.gerar("Inspecao_" + A.hoje(), "Inspecao", CAB, LARG, linhasDe(), [2]);
+    msg("Excel gerado: " + nome, "ok");
+  }catch(e){
+    msg("Falha ao gerar Excel: " + (e.message || e), "erro");
+  }
 }
 
-/* =======================================================================
-   CÂMERA / ZXING
-   ======================================================================= */
-const CAM = {
-  stream: null, video: null, track: null, caps: null,
-  ligada: false, loopId: null, leitor: null,
-  canvas: null, ctx: null, zoom: 1,
-  ultimoCodigo: "", ultimoTs: 0, inicio: 0
-};
-function libZXingPronta() {
+var CAM = { stream:null, video:null, track:null, caps:null, ligada:false,
+            loopId:null, leitor:null, canvas:null, ctx:null, zoom:1,
+            ultimoCodigo:"", ultimoTs:0, inicio:0 };
+function libPronta(){
   return typeof window.ZXing !== "undefined" && !!window.ZXing.MultiFormatReader;
 }
-function criarLeitorZXing() {
-  if (CAM.leitor) return CAM.leitor;
-  const ZX = window.ZXing;
-  const F = ZX.BarcodeFormat;
-  const hints = new Map();
+function criarLeitor(){
+  if(CAM.leitor) return CAM.leitor;
+  var ZX = window.ZXing, F = ZX.BarcodeFormat, hints = new Map();
   hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [
     F.CODE_128, F.CODE_39, F.CODE_93, F.ITF, F.CODABAR,
     F.QR_CODE, F.DATA_MATRIX, F.EAN_13, F.EAN_8, F.PDF_417
@@ -1360,413 +734,327 @@ function criarLeitorZXing() {
   CAM.leitor.setHints(hints);
   return CAM.leitor;
 }
-function realcar(ctx, w, h, modo) {
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
-  const n = w * h;
-  const gray = new Uint8ClampedArray(n);
-  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-    gray[j] = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0;
+function realcar(ctx, w, h, modo){
+  var img = ctx.getImageData(0,0,w,h), d = img.data, n = w*h;
+  var gray = new Uint8ClampedArray(n);
+  for(var i=0,j=0;i<d.length;i+=4,j++){
+    gray[j] = (d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114) | 0;
   }
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < n; i++) hist[gray[i]]++;
-  if (modo === "otsu") {
-    let soma = 0;
-    for (let v = 0; v < 256; v++) soma += v * hist[v];
-    let somaB = 0, pesoB = 0, maior = -1, limiar = 127;
-    for (let v = 0; v < 256; v++) {
-      pesoB += hist[v];
-      if (!pesoB) continue;
-      const pesoF = n - pesoB;
-      if (!pesoF) break;
-      somaB += v * hist[v];
-      const mediaB = somaB / pesoB;
-      const mediaF = (soma - somaB) / pesoF;
-      const entre = pesoB * pesoF * (mediaB - mediaF) * (mediaB - mediaF);
-      if (entre > maior) { maior = entre; limiar = v; }
+  var hist = new Uint32Array(256);
+  for(var k=0;k<n;k++) hist[gray[k]]++;
+  if(modo === "otsu"){
+    var soma = 0;
+    for(var v=0;v<256;v++) soma += v*hist[v];
+    var somaB = 0, pesoB = 0, maior = -1, limiar = 127;
+    for(var v2=0;v2<256;v2++){
+      pesoB += hist[v2];
+      if(!pesoB) continue;
+      var pesoF = n - pesoB;
+      if(!pesoF) break;
+      somaB += v2*hist[v2];
+      var mB = somaB/pesoB, mF = (soma - somaB)/pesoF;
+      var entre = pesoB*pesoF*(mB-mF)*(mB-mF);
+      if(entre > maior){ maior = entre; limiar = v2; }
     }
-    for (let i = 0; i < n; i++) {
-      const v = gray[i] <= limiar ? 0 : 255;
-      const p = i * 4;
-      d[p] = d[p + 1] = d[p + 2] = v;
-      d[p + 3] = 255;
+    for(var i2=0;i2<n;i2++){
+      var vv = gray[i2] <= limiar ? 0 : 255, p = i2*4;
+      d[p] = d[p+1] = d[p+2] = vv; d[p+3] = 255;
     }
   } else {
-    let lo = 0, hi = 255, acc = 0;
-    const alvoBaixo = n * 0.02, alvoAlto = n * 0.98;
-    for (let v = 0; v < 256; v++) {
-      acc += hist[v];
-      if (acc >= alvoBaixo) { lo = v; break; }
-    }
+    var lo = 0, hi = 255, acc = 0;
+    var alvoB = n*0.02, alvoA = n*0.98;
+    for(var a=0;a<256;a++){ acc += hist[a]; if(acc >= alvoB){ lo = a; break; } }
     acc = 0;
-    for (let v = 0; v < 256; v++) {
-      acc += hist[v];
-      if (acc >= alvoAlto) { hi = v; break; }
-    }
-    if (hi <= lo) { lo = 0; hi = 255; }
-    const faixa = (hi - lo) || 1;
-    for (let i = 0; i < n; i++) {
-      let v = (gray[i] - lo) * 255 / faixa;
-      v = v < 0 ? 0 : (v > 255 ? 255 : v);
-      const p = i * 4;
-      d[p] = d[p + 1] = d[p + 2] = v;
-      d[p + 3] = 255;
+    for(var b2=0;b2<256;b2++){ acc += hist[b2]; if(acc >= alvoA){ hi = b2; break; } }
+    if(hi <= lo){ lo = 0; hi = 255; }
+    var faixa = (hi-lo) || 1;
+    for(var i3=0;i3<n;i3++){
+      var val = (gray[i3]-lo)*255/faixa;
+      val = val < 0 ? 0 : (val > 255 ? 255 : val);
+      var p2 = i3*4;
+      d[p2] = d[p2+1] = d[p2+2] = val; d[p2+3] = 255;
     }
   }
   ctx.putImageData(img, 0, 0);
 }
-function decodificarCanvas(canvas, ctx, w, h) {
-  const ZX = window.ZXing;
-  const leitor = criarLeitorZXing();
-  const binarizadores = [ZX.HybridBinarizer, ZX.GlobalHistogramBinarizer];
-  for (let m = 0; m < 2; m++) {
+function decodificar(canvas, ctx, w, h){
+  var ZX = window.ZXing, leitor = criarLeitor();
+  var bins = [ZX.HybridBinarizer, ZX.GlobalHistogramBinarizer];
+  for(var m=0;m<2;m++){
     realcar(ctx, w, h, m === 0 ? "stretch" : "otsu");
-    for (let b = 0; b < binarizadores.length; b++) {
-      try {
-        const fonte = new ZX.HTMLCanvasElementLuminanceSource(canvas);
-        const bitmap = new ZX.BinaryBitmap(new binarizadores[b](fonte));
-        const res = leitor.decode(bitmap);
-        if (res && res.getText) {
-          const txt = String(res.getText()).trim();
-          if (txt) return txt;
+    for(var b=0;b<bins.length;b++){
+      try{
+        var fonte = new ZX.HTMLCanvasElementLuminanceSource(canvas);
+        var bitmap = new ZX.BinaryBitmap(new bins[b](fonte));
+        var res = leitor.decode(bitmap);
+        if(res && res.getText){
+          var txt = String(res.getText()).trim();
+          if(txt) return txt;
         }
-      } catch (e) { }
+      }catch(e){}
     }
   }
   return null;
 }
-function tentarLer() {
-  const v = CAM.video;
-  if (!v || !v.videoWidth) return null;
-  const vw = v.videoWidth;
-  const vh = v.videoHeight;
-  const bandH = Math.round(vh * 0.30);
-  const bandY = Math.round((vh - bandH) / 2);
-  const passadas = [{ esc: 1, maxW: 1500 }, { esc: 2, maxW: 2600 }];
-  for (let i = 0; i < passadas.length; i++) {
-    const cfg = passadas[i];
-    let cw = Math.round(vw * cfg.esc);
-    let ch = Math.round(bandH * cfg.esc);
-    if (cw > cfg.maxW) {
-      const f = cfg.maxW / cw;
-      cw = Math.round(cw * f);
-      ch = Math.round(ch * f);
-    }
-    if (cw < 200 || ch < 60) continue;
-    CAM.canvas.width = cw;
-    CAM.canvas.height = ch;
-    const ctx = CAM.ctx;
+function tentarLer(){
+  var v = CAM.video;
+  if(!v || !v.videoWidth) return null;
+  var vw = v.videoWidth, vh = v.videoHeight;
+  var bandH = Math.round(vh*0.30), bandY = Math.round((vh-bandH)/2);
+  var passadas = [{esc:1, maxW:1500}, {esc:2, maxW:2600}];
+  for(var i=0;i<passadas.length;i++){
+    var cfg = passadas[i];
+    var cw = Math.round(vw*cfg.esc), ch = Math.round(bandH*cfg.esc);
+    if(cw > cfg.maxW){ var f = cfg.maxW/cw; cw = Math.round(cw*f); ch = Math.round(ch*f); }
+    if(cw < 200 || ch < 60) continue;
+    CAM.canvas.width = cw; CAM.canvas.height = ch;
+    var ctx = CAM.ctx;
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, cw, ch);
+    ctx.clearRect(0,0,cw,ch);
     ctx.drawImage(v, 0, bandY, vw, bandH, 0, 0, cw, ch);
-    const txt = decodificarCanvas(CAM.canvas, ctx, cw, ch);
-    if (txt) return txt;
+    var txt = decodificar(CAM.canvas, ctx, cw, ch);
+    if(txt) return txt;
   }
-  let cw = Math.min(vw, 1400);
-  let ch = Math.round(vh * cw / vw);
-  if (cw >= 200 && ch >= 200) {
-    CAM.canvas.width = cw;
-    CAM.canvas.height = ch;
-    const ctx = CAM.ctx;
-    ctx.imageSmoothingEnabled = true;
-    ctx.clearRect(0, 0, cw, ch);
-    ctx.drawImage(v, 0, 0, vw, vh, 0, 0, cw, ch);
-    const txt = decodificarCanvas(CAM.canvas, ctx, cw, ch);
-    if (txt) return txt;
+  var cw2 = Math.min(vw, 1400), ch2 = Math.round(vh*cw2/vw);
+  if(cw2 >= 200 && ch2 >= 200){
+    CAM.canvas.width = cw2; CAM.canvas.height = ch2;
+    var ctx2 = CAM.ctx;
+    ctx2.imageSmoothingEnabled = true;
+    ctx2.clearRect(0,0,cw2,ch2);
+    ctx2.drawImage(v, 0, 0, vw, vh, 0, 0, cw2, ch2);
+    var t2 = decodificar(CAM.canvas, ctx2, cw2, ch2);
+    if(t2) return t2;
   }
   return null;
 }
-function cicloLeitura() {
-  if (!CAM.ligada) return;
-  const txt = tentarLer();
-  if (txt) {
-    const agora = Date.now();
-    const repetido = (txt === CAM.ultimoCodigo) && (agora - CAM.ultimoTs < 2500);
-    if (!repetido) {
-      CAM.ultimoCodigo = txt;
-      CAM.ultimoTs = agora;
+function ciclo(){
+  if(!CAM.ligada) return;
+  var txt = tentarLer();
+  if(txt){
+    var agora = Date.now();
+    var repetido = (txt === CAM.ultimoCodigo) && (agora - CAM.ultimoTs < 2500);
+    if(!repetido){
+      CAM.ultimoCodigo = txt; CAM.ultimoTs = agora;
       fecharCamera();
       processarEtiqueta(txt);
       return;
     }
   } else {
-    const seg = Math.round((Date.now() - CAM.inicio) / 1000);
-    if (seg === 12) {
-      const h = $("cam-hint");
-      if (h) h.textContent = "Aproxime mais · use Lanterna";
+    var seg = Math.round((Date.now() - CAM.inicio)/1000);
+    if(seg === 12){
+      var h = $("cam-hint");
+      if(h) h.textContent = "Aproxime mais · use Lanterna";
     }
   }
-  CAM.loopId = setTimeout(cicloLeitura, 260);
+  CAM.loopId = setTimeout(ciclo, 260);
 }
-async function abrirCamera() {
-  if (CAM.ligada) { fecharCamera(); return; }
-  if (!libZXingPronta()) {
-    msg("Leitor não carregou. Recarregue a página.", "erro");
-    return;
+function abrirCamera(){
+  if(CAM.ligada){ fecharCamera(); return; }
+  if(!libPronta()){ msg("Leitor não carregou. Recarregue a página.", "erro"); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    msg("Este navegador não libera a câmera. Use HTTPS.", "erro"); return;
   }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    msg("Este navegador não libera a câmera. Use HTTPS.", "erro");
-    return;
-  }
-  const panel = $("cam-panel");
-  const btn = $("btnCamera");
+  var panel = $("cam-panel"), btn = $("btnCamera");
   CAM.video = $("cam-video");
   CAM.canvas = document.createElement("canvas");
-  CAM.ctx = CAM.canvas.getContext("2d", { willReadFrequently: true });
+  CAM.ctx = CAM.canvas.getContext("2d", { willReadFrequently:true });
   panel.className = "on";
   btn.textContent = "Parar";
   btn.classList.add("on");
   msg("Abrindo a câmera...", "aviso");
 
-  const tentativas = [
-    { video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] }, audio: false },
-    { video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
-    { video: { facingMode: "environment" }, audio: false }
+  var tentativas = [
+    { video:{ facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1080},
+              advanced:[{focusMode:"continuous"}] }, audio:false },
+    { video:{ facingMode:"environment", width:{ideal:1280}, height:{ideal:720} }, audio:false },
+    { video:{ facingMode:"environment" }, audio:false }
   ];
-  let erro = null;
-  for (let i = 0; i < tentativas.length; i++) {
-    try {
-      CAM.stream = await navigator.mediaDevices.getUserMedia(tentativas[i]);
-      erro = null;
-      break;
-    } catch (e) {
-      erro = e;
-      CAM.stream = null;
-    }
+  var erro = null, i = 0;
+  function tentar(){
+    if(i >= tentativas.length){ finalizar(erro); return; }
+    navigator.mediaDevices.getUserMedia(tentativas[i]).then(function(s){
+      CAM.stream = s; iniciarStream();
+    }).catch(function(e){ erro = e; i++; tentar(); });
   }
-  if (!CAM.stream) {
-    panel.className = "";
-    btn.textContent = "Câmera";
-    btn.classList.remove("on");
+  function finalizar(e){
+    panel.className = ""; btn.textContent = "Câmera"; btn.classList.remove("on");
     msg("Não foi possível abrir a câmera.\n" +
-        (erro && erro.message ? erro.message : "permissão negada"), "erro");
-    return;
+        (e && e.message ? e.message : "permissão negada"), "erro");
   }
-  CAM.video.srcObject = CAM.stream;
-  CAM.video.muted = true;
-  CAM.video.setAttribute("playsinline", "");
-  try { await CAM.video.play(); } catch (e) {}
-  const tracks = CAM.stream.getVideoTracks();
-  CAM.track = tracks.length ? tracks[0] : null;
-  try {
-    CAM.caps = (CAM.track && CAM.track.getCapabilities) ? CAM.track.getCapabilities() : {};
-  } catch (e) { CAM.caps = {}; }
-
-  const row = $("zoom-row");
-  const slider = $("zoom");
-  if (CAM.caps && CAM.caps.zoom) {
-    const z = CAM.caps.zoom;
-    CAM.zoom = z.min || 1;
-    slider.min = z.min || 1;
-    slider.max = z.max || 1;
-    slider.step = z.step || 0.1;
-    slider.value = CAM.zoom;
-    $("zoom-val").textContent = Number(CAM.zoom).toFixed(1) + "×";
-    row.className = "on";
-    $("btnZoomMenos").disabled = false;
-    $("btnZoomMais").disabled = false;
-  } else {
-    row.className = "";
-    $("btnZoomMenos").disabled = true;
-    $("btnZoomMais").disabled = true;
+  function iniciarStream(){
+    CAM.video.srcObject = CAM.stream;
+    CAM.video.muted = true;
+    CAM.video.setAttribute("playsinline","");
+    CAM.video.play().catch(function(){});
+    var tracks = CAM.stream.getVideoTracks();
+    CAM.track = tracks.length ? tracks[0] : null;
+    try{ CAM.caps = (CAM.track && CAM.track.getCapabilities) ? CAM.track.getCapabilities() : {}; }
+    catch(e){ CAM.caps = {}; }
+    var row = $("zoom-row"), slider = $("zoom");
+    if(CAM.caps && CAM.caps.zoom){
+      var z = CAM.caps.zoom;
+      CAM.zoom = z.min || 1;
+      slider.min = z.min || 1; slider.max = z.max || 1; slider.step = z.step || 0.1;
+      slider.value = CAM.zoom;
+      $("zoom-val").textContent = Number(CAM.zoom).toFixed(1) + "×";
+      row.className = "on";
+      $("btnZoomMenos").disabled = false; $("btnZoomMais").disabled = false;
+    } else {
+      row.className = "";
+      $("btnZoomMenos").disabled = true; $("btnZoomMais").disabled = true;
+    }
+    $("btnTorch").disabled = !(CAM.caps && CAM.caps.torch);
+    CAM.ligada = true; CAM.inicio = Date.now(); CAM.ultimoCodigo = "";
+    $("cam-hint").textContent = "Aproxime até preencher a faixa";
+    msg("Enquadre o código na faixa.", "ok");
+    CAM.loopId = setTimeout(ciclo, 400);
   }
-  $("btnTorch").disabled = !(CAM.caps && CAM.caps.torch);
-
-  CAM.ligada = true;
-  CAM.inicio = Date.now();
-  CAM.ultimoCodigo = "";
-  $("cam-hint").textContent = "Aproxime até preencher a faixa";
-  msg("Enquadre o código na faixa.", "ok");
-  CAM.loopId = setTimeout(cicloLeitura, 400);
+  tentar();
 }
-function fecharCamera() {
+function fecharCamera(){
   CAM.ligada = false;
-  if (CAM.loopId) { clearTimeout(CAM.loopId); CAM.loopId = null; }
-  if (CAM.stream) {
-    CAM.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+  if(CAM.loopId){ clearTimeout(CAM.loopId); CAM.loopId = null; }
+  if(CAM.stream){
+    CAM.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
     CAM.stream = null;
   }
-  if (CAM.video) { try { CAM.video.srcObject = null; } catch (e) {} }
-  CAM.track = null;
-  CAM.caps = null;
-  CAM.leitor = null;
-  $("cam-panel").className = "";
-  $("zoom-row").className = "";
-  const btn = $("btnCamera");
-  btn.textContent = "Câmera";
-  btn.classList.remove("on");
-  const hint = $("cam-hint");
-  if (hint) hint.textContent = "Aproxime até preencher a faixa";
+  if(CAM.video){ try{ CAM.video.srcObject = null; }catch(e){} }
+  CAM.track = null; CAM.caps = null; CAM.leitor = null;
+  $("cam-panel").className = ""; $("zoom-row").className = "";
+  var btn = $("btnCamera");
+  btn.textContent = "Câmera"; btn.classList.remove("on");
+  var hint = $("cam-hint");
+  if(hint) hint.textContent = "Aproxime até preencher a faixa";
 }
-function aplicarZoom(valor) {
-  if (!CAM.track || !CAM.caps || !CAM.caps.zoom) return;
-  const z = CAM.caps.zoom;
-  let v = Number(valor);
+function aplicarZoom(valor){
+  if(!CAM.track || !CAM.caps || !CAM.caps.zoom) return;
+  var z = CAM.caps.zoom;
+  var v = Number(valor);
   v = Math.max(z.min || 1, Math.min(z.max || 1, v));
-  try {
-    CAM.track.applyConstraints({ advanced: [{ zoom: v }] });
+  try{
+    CAM.track.applyConstraints({ advanced:[{ zoom:v }] });
     CAM.zoom = v;
     $("zoom").value = v;
     $("zoom-val").textContent = Number(v).toFixed(1) + "×";
-  } catch (e) {}
+  }catch(e){}
 }
-function ajustarZoom(passo) {
-  if (!CAM.caps || !CAM.caps.zoom) return;
-  const z = CAM.caps.zoom;
-  const passoReal = (z.step || 0.1) * passo * 3;
-  aplicarZoom((CAM.zoom || z.min || 1) + passoReal);
+function ajustarZoom(passo){
+  if(!CAM.caps || !CAM.caps.zoom) return;
+  var z = CAM.caps.zoom;
+  aplicarZoom((CAM.zoom || z.min || 1) + (z.step || 0.1)*passo*3);
 }
-let torchOn = false;
-function alternarTorch() {
-  if (!CAM.track || !CAM.caps || !CAM.caps.torch) return;
+var torchOn = false;
+function alternarTorch(){
+  if(!CAM.track || !CAM.caps || !CAM.caps.torch) return;
   torchOn = !torchOn;
-  try {
-    CAM.track.applyConstraints({ advanced: [{ torch: torchOn }] });
+  try{
+    CAM.track.applyConstraints({ advanced:[{ torch:torchOn }] });
     $("btnTorch").classList.toggle("ativo", torchOn);
     $("btnTorch").textContent = torchOn ? "Lanterna ON" : "Lanterna";
-  } catch (e) { torchOn = false; }
+  }catch(e){ torchOn = false; }
 }
 
-/* =======================================================================
-   EVENTOS
-   ======================================================================= */
-function ligarEventos() {
-  /* login */
-  $("btnEntrar").addEventListener("click", fazerLogin);
-  $("btnCriarAcesso").addEventListener("click", abrirModalAcesso);
-  $("btnFecharAcesso").addEventListener("click", fecharModalAcesso);
-  $("btnValidar").addEventListener("click", criarAcesso);
-  $("btnSair").addEventListener("click", sair);
+function ligar(){
+  var ids = ["bipe","fPn","fDesc","fForn","fLoteM","fLoteF","fBusca"];
+  for(var i=0;i<ids.length;i++){ if($(ids[i])) A.caixa($(ids[i]), "up"); }
 
-  $("logSenha").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); fazerLogin(); }
-  });
-  $("logUser").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); $("logSenha").focus(); }
-  });
-  $("cadSenha").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); criarAcesso(); }
-  });
-
-  /* caixa automática */
-  forcarCaixa($("logUser"), "low");
-  ["bipe", "fPn", "fDesc", "fForn", "fLoteM", "fLoteF", "fBusca"].forEach(function (id) {
-    forcarCaixa($(id), "up");
-  });
-
-  /* leitura */
-  $("bipe").addEventListener("keydown", function (e) {
-    if (e.key !== "Enter") return;
+  $("bipe").addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
     e.preventDefault();
-    const t = $("bipe").value.trim();
+    var t = $("bipe").value.trim();
     $("bipe").value = "";
-    if (t) processarEtiqueta(t);
+    if(t) processarEtiqueta(t);
   });
-  $("btnColar").addEventListener("click", function () {
-    const t = prompt("Cole o código:");
-    if (t && t.trim()) processarEtiqueta(t.trim());
+  $("btnColar").addEventListener("click", function(){
+    var t = prompt("Cole o código:");
+    if(t && t.trim()) processarEtiqueta(t.trim());
   });
-  $("btnDigitar").addEventListener("click", function () {
-    const t = prompt("Digite o código:");
-    if (t && t.trim()) processarEtiqueta(t.trim());
+  $("btnDigitar").addEventListener("click", function(){
+    var t = prompt("Digite o código:");
+    if(t && t.trim()) processarEtiqueta(t.trim());
   });
   $("btnCamera").addEventListener("click", abrirCamera);
   $("btnFecharCam").addEventListener("click", fecharCamera);
-  $("btnZoomMenos").addEventListener("click", function () { ajustarZoom(-1); });
-  $("btnZoomMais").addEventListener("click", function () { ajustarZoom(1); });
+  $("btnZoomMenos").addEventListener("click", function(){ ajustarZoom(-1); });
+  $("btnZoomMais").addEventListener("click", function(){ ajustarZoom(1); });
   $("btnTorch").addEventListener("click", alternarTorch);
-  $("zoom").addEventListener("input", function () { aplicarZoom(this.value); });
+  $("zoom").addEventListener("input", function(){ aplicarZoom(this.value); });
 
-  /* busca */
-  $("fBusca").addEventListener("input", function () {
-    const t = $("fBusca").value.trim();
-    if (t.length < 2) { $("cands").innerHTML = ""; return; }
-    const r = buscarProduto(t);
-    if (r.exato) {
+  $("fBusca").addEventListener("input", function(){
+    var t = $("fBusca").value.trim();
+    if(t.length < 2){ $("cands").innerHTML = ""; return; }
+    var r = buscarProduto(t);
+    if(r.exato){
       $("cands").innerHTML = "";
       $("fPn").value = r.exato.pn;
       $("fDesc").value = r.exato.descricao || "";
-      if (!$("fForn").value.trim() && r.exato.fornecedor) {
-        $("fForn").value = r.exato.fornecedor;
+      if(!$("fForn").value.trim()){
+        $("fForn").value = r.exato.fornecedor || fornPorCodigo(r.exato.codigoFornecedor) || "";
       }
       return;
     }
     pintarCandidatos(r.candidatos);
   });
-  $("fBusca").addEventListener("keydown", function (e) {
-    if (e.key !== "Enter") return;
+  $("fBusca").addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
     e.preventDefault();
-    const r = buscarProduto($("fBusca").value.trim());
-    const alvo = r.exato || (r.candidatos.length === 1 ? r.candidatos[0] : null);
-    if (!alvo) return;
+    var r = buscarProduto($("fBusca").value.trim());
+    var alvo = r.exato || (r.candidatos.length === 1 ? r.candidatos[0] : null);
+    if(!alvo) return;
     $("fPn").value = alvo.pn;
     $("fDesc").value = alvo.descricao || "";
-    if (!$("fForn").value.trim() && alvo.fornecedor) $("fForn").value = alvo.fornecedor;
+    if(!$("fForn").value.trim()){
+      $("fForn").value = alvo.fornecedor || fornPorCodigo(alvo.codigoFornecedor) || "";
+    }
     $("fBusca").value = "";
     $("cands").innerHTML = "";
     $("fQtd").focus();
   });
 
-  /* N/A e Hoje */
-  document.querySelectorAll("[data-na]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      $(b.getAttribute("data-na")).value = NA;
-    });
+  document.querySelectorAll("[data-na]").forEach(function(b){
+    b.addEventListener("click", function(){ $(b.getAttribute("data-na")).value = NA; });
   });
-  document.querySelectorAll("[data-hoje]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      $(b.getAttribute("data-hoje")).value = hoje();
-    });
+  document.querySelectorAll("[data-hoje]").forEach(function(b){
+    b.addEventListener("click", function(){ $(b.getAttribute("data-hoje")).value = A.hoje(); });
   });
 
-  /* responsável */
-  $("btnResp").addEventListener("click", function () {
-    if (!estaLogado) {
-      msg("Faça login.", "erro");
-      mostrarTelaLogin();
-      return;
-    }
-    const nome = prompt("Nome do responsável:", operadorLogado.nome || "");
-    if (!nome || !nome.trim()) return;
-    const n = nome.trim();
-    const chave = n.toUpperCase().replace(/\s+/g, "_");
-    if (!db) { msg("Banco não conectado.", "erro"); return; }
-    db.ref(REF_RESPONS + "/" + chave).set({
-      nome: n,
-      cadastrado_por: operadorLogado.usuario,
-      criado: Date.now()
-    }).then(function () {
-      $("fResp").value = n;
-      msg("Responsável cadastrado.", "ok");
-    }).catch(function (e) {
-      msg("Falha: " + e.message, "erro");
-    });
-  });
-  $("fResp").addEventListener("change", function () {
-    const v = $("fResp").value.trim();
-    if (v) try { localStorage.setItem("inspecao_resp", v); } catch (e) {}
+  $("btnResp").addEventListener("click", function(){
+    var nome = prompt("Nome do responsável:", (SES && SES.nome) || "");
+    if(!nome || !nome.trim()) return;
+    $("fResp").value = nome.trim();
+    A.toast("Responsável aplicado.");
   });
 
-  /* ações */
-  $("btnAdd").addEventListener("click", function () { adicionar(false); });
-  $("btnAddLimpar").addEventListener("click", function () { adicionar(true); });
+  $("btnAdd").addEventListener("click", function(){ adicionar(false); });
+  $("btnAddLimpar").addEventListener("click", function(){ adicionar(true); });
   $("btnCsv").addEventListener("click", exportarCsv);
+  $("btnXls").addEventListener("click", exportarExcel);
   $("btnLimpar").addEventListener("click", limparLista);
 
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden && CAM.ligada) fecharCamera();
+  $("btnSair").addEventListener("click", function(){
+    if(!confirm("Sair do sistema?")) return;
+    A.sair();
+    location.reload();
+  });
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden && CAM.ligada) fecharCamera();
   });
 }
 
-/* =======================================================================
-   INÍCIO
-   ======================================================================= */
-document.addEventListener("DOMContentLoaded", function () {
-  ligarEventos();
-  $("fData").value = hoje();
-  conectar();
-  mostrarTelaLogin();
+A.iniciarModulo(function(s){
+  if(iniciado) return;
+  iniciado = true;
+  SES = s;
+  $("userbox").classList.add("on");
+  $("hdrNome").textContent = s.nome || "—";
+  $("hdrSub").textContent = (s.perfil || "Operador") + " · " + (s.usuario || "");
+  $("fData").value = A.hoje();
+  $("fResp").value = s.nome || "";
+  ligar();
+  carregarTudo();
 });
+})();
 </script>
 </body>
 </html>
