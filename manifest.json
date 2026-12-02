@@ -1,0 +1,43 @@
+{
+  "name": "Inspeção — Automovio",
+  "short_name": "Inspeção",
+  "description": "Inspeção de recebimento Automovio",
+  "id": "/",
+  "start_url": "./inspecao-web.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#efefef",
+  "theme_color": "#e0e0e0",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "icone-inspecao-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-inspecao-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icone-inspecao-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-inspecao-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
