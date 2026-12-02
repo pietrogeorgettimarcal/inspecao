@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Inspeção</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e0e0e0">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-inspecao-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-inspecao-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Inspeção</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Inspeção">
+
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
 <style>
 *{box-sizing:border-box;border-radius:0!important;-webkit-tap-highlight-color:transparent}
@@ -35,7 +43,6 @@ main{padding:8px;max-width:720px;margin:0 auto}
   letter-spacing:.05em;text-transform:uppercase;color:#333;
   border-bottom:1px solid #9a9a9a;display:flex;align-items:center;gap:6px}
 
-/* o card da etiqueta cresce quando a câmera abre */
 .card.leitura.amplo{padding:6px}
 
 label{display:block;font-size:10px;font-weight:bold;letter-spacing:.03em;
@@ -49,7 +56,6 @@ input:focus,select:focus{border-color:#3c3c3c}
 input:disabled{background:#f0f0f0;color:#666}
 .mono{font-family:Consolas,"Courier New",monospace;font-weight:bold}
 
-/* campo de código maior */
 #bipe{background:#fffce8;font-size:22px;font-weight:bold;padding:14px 12px;
       letter-spacing:.04em}
 
@@ -75,7 +81,6 @@ input:disabled{background:#f0f0f0;color:#666}
 .btn-cam.on{background:#8a1c1c;border-color:#6d1616}
 .btn:disabled{color:#909090;background:#eaeaea;cursor:default}
 
-/* ---------- câmera ampliada ---------- */
 #camPanel{display:none;margin-top:8px}
 #camPanel.on{display:block}
 #camWrap{position:relative;width:100%;
@@ -145,7 +150,6 @@ input:disabled{background:#f0f0f0;color:#666}
   background:#efefef;z-index:100;font-size:12.5px}
 .bloqueio b{color:#1c1c1c;font-size:14px}
 
-/* em tela pequena em paisagem, a câmera ocupa quase toda a altura */
 @media (orientation:landscape) and (max-height:500px){
   #camWrap{height:78vh;min-height:240px}
   header .sub{display:none}
@@ -275,6 +279,14 @@ input:disabled{background:#f0f0f0;color:#666}
 <script src="permissoes.js"></script>
 <script src="login.js"></script>
 <script>
+/* Registro do service worker — necessário para o Android instalar como app. */
+if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+<script>
 (function(){
 "use strict";
 
@@ -290,6 +302,14 @@ var LEITURAS = [];
 var PODE = { criar:false, excluir:false, excel:false, ver:false };
 var iniciado = false;
 var TIMER = null;
+
+/* ================= planilha ================= */
+function gerarXlsx(nome, aba, cab, larg, linhas, nums){
+  if(window.EXCEL && typeof window.EXCEL.gerar === "function"){
+    return window.EXCEL.gerar(nome, aba, cab, larg, linhas, nums);
+  }
+  A.excel(nome, aba, cab, larg, linhas, nums);
+}
 
 /* ================= fornecedores ================= */
 var MAPA = {
@@ -750,16 +770,16 @@ function limparCampos(){
   $("bipe").focus();
 }
 
-/* ================= exportação ================= */
-var CAB = ["PART NUMBER","DESCRIÇÃO","QUANTIDADE","LOTE MANDO","LOTE FORNECEDOR",
-           "DATA DE ENTRADA","RESPONSÁVEL","FORNECEDOR","OPERADOR"];
-var LARG = [140,300,70,110,120,105,130,140,120];
+/* ================= exportação =================
+   Sete colunas, mesma ordem do desktop. */
+var CAB = ["PART NUMBER","DESCRIÇÃO","QUANTIDADE","LOTE MANDO",
+           "LOTE FORNECEDOR","DATA DE ENTRADA","RESPONSÁVEL"];
+var LARG = [140, 300, 70, 110, 120, 105, 130];
 
 function linhasDe(){
   return LEITURAS.map(function(l){
     return [l.part_number, l.descricao, l.quantidade, l.lote_mando,
-            l.lote_fornecedor, A.dataBr(l.data_entrada), l.responsavel,
-            l.fornecedor, l.operador_nome || ""];
+            l.lote_fornecedor, A.dataBr(l.data_entrada), l.responsavel];
   });
 }
 
@@ -773,8 +793,12 @@ function exportarCsv(){
 function exportarExcel(){
   if(!PODE.excel){ toast("Sem permissão para exportar."); return; }
   if(!LEITURAS.length){ msg("Nenhum registro.", "aviso"); return; }
-  A.excel("Inspecao_" + A.hoje(), "Inspecao", CAB, LARG, linhasDe(), [2]);
-  msg("Excel gerado: Inspecao_" + A.hoje() + ".xlsx", "ok");
+  try{
+    gerarXlsx("Inspecao_" + A.hoje(), "Inspecao", CAB, LARG, linhasDe(), [2]);
+    msg("Excel gerado: Inspecao_" + A.hoje() + ".xlsx", "ok");
+  }catch(e){
+    msg("Falha ao gerar Excel: " + (e.message || e), "erro");
+  }
 }
 
 /* ================= câmera ================= */
@@ -1169,7 +1193,6 @@ function iniciarApp(){
   }, INTERVALO);
 }
 
-/* Sempre pelo mesmo login do desktop: acessos/usuarios via login.js. */
 A.iniciarModulo(function(s){
   if(iniciado) return;
   iniciado = true;
