@@ -1,7 +1,7 @@
 /* sw.js — Automovio Inspeção
    Rede primeiro: sempre busca a versão nova e usa o cache só quando estiver
    sem internet. Assim uma alteração publicada no GitHub aparece no próximo abrir. */
-const CACHE = "automovio-inspecao-v1";
+const CACHE = "automovio-inspecao-v2";
 
 const ESSENCIAIS = [
   "./inspecao-web.html",
@@ -9,8 +9,7 @@ const ESSENCIAIS = [
   "./permissoes.js",
   "./login.js",
   "./manifest.json",
-  "./icone-inspecao-192.png",
-  "./icone-inspecao-512.png"
+  "./icone.svg"
 ];
 
 self.addEventListener("install", function(e){
