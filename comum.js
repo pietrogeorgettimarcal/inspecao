@@ -1,10 +1,10 @@
-/* comum.js — Automovio v6.1
+/* comum.js — Automovio v6.2
    Base compartilhada: config, Firebase REST, SHA-256, login unificado,
-   troca de senha obrigatória no primeiro acesso, permissões, utilidades,
-   modal, toast e exportação CSV/XLSX.
+   troca de senha obrigatória no primeiro acesso, recuperação de senha por
+   e-mail, permissões, utilidades, modal, toast e exportação CSV/XLSX.
 
    v6.1: sessao.nome passa a ser o NOME DO USUÁRIO (o login), não o perfil.
-   Assim o campo Responsável da inspeção grava "gabriela.mattos". */
+   v6.2: link "Esqueci minha senha" no login + paleta azul/vermelho/preto. */
 (function (global) {
 "use strict";
 
@@ -19,7 +19,8 @@ var REF = {
   fornecedores: "cadastros/fornecedores",
   armazens: "cadastros/armazens",
   produtos: "cadastros/produtos_mestre",
-  leituras: "hl_inspecao/leituras"
+  leituras: "hl_inspecao/leituras",
+  registros: "registros_inspecao"
 };
 
 var SENHA_PADRAO = "mudar";
@@ -342,7 +343,7 @@ function toast(txt){
     el = document.createElement("div");
     el.id = "toast-auto";
     el.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9800;padding:9px 14px;" +
-      "border:1px solid #2a2a2a;background:#3c3c3c;color:#fff;font-size:12px;font-weight:bold;" +
+      "border:1px solid #00306e;background:#00479f;color:#fff;font-size:12px;font-weight:bold;" +
       "max-width:340px;display:none;font-family:Arial,sans-serif";
     document.body.appendChild(el);
   }
@@ -354,20 +355,21 @@ function toast(txt){
 
 function modal(titulo, html, botoes){
   var w = document.createElement("div");
-  w.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;" +
+  w.style.cssText = "position:fixed;inset:0;background:rgba(16,20,24,.5);display:flex;" +
     "align-items:center;justify-content:center;z-index:8000;padding:20px;font-family:Arial,sans-serif";
-  w.innerHTML = '<div style="background:#fff;border:1px solid #6c6c6c;width:100%;max-width:600px;' +
+  w.innerHTML = '<div style="background:#fff;border:1px solid #aab6c6;width:100%;max-width:600px;' +
     'max-height:92vh;overflow:auto">' +
-    '<div style="background:#3c3c3c;color:#fff;padding:9px 14px;font-weight:bold;font-size:12.5px">' +
-    titulo + '</div><div style="padding:12px 14px">' + html + '</div>' +
+    '<div style="background:#101418;color:#fff;padding:9px 14px;font-weight:bold;font-size:12.5px"' +
+    '>' + titulo + '</div><div style="padding:12px 14px">' + html + '</div>' +
     '<div class="ft" style="padding:0 14px 12px;display:flex;gap:6px;justify-content:flex-end"></div></div>';
   document.body.appendChild(w);
   var ft = w.querySelector(".ft");
   (botoes || []).forEach(function(b){
     var bt = document.createElement("button");
     bt.textContent = b.texto;
-    bt.style.cssText = "font:inherit;font-size:12px;cursor:pointer;padding:5px 11px;border:1px solid #9a9a9a;" +
-      (b.principal ? "background:#3c3c3c;border-color:#2a2a2a;color:#fff" : "background:#e6e6e6;color:#1c1c1c");
+    bt.style.cssText = "font:inherit;font-size:12px;cursor:pointer;padding:5px 11px;border:1px solid #aab6c6;" +
+      (b.principal ? "background:#00479f;border-color:#00306e;color:#fff"
+                   : "background:#fff;color:#1b2430");
     bt.onclick = function(){ b.acao(w); };
     ft.appendChild(bt);
   });
@@ -380,45 +382,46 @@ function modalTrocarSenha(s, senhaConhecida, cb){
   var pedirAtual = !senhaConhecida;
 
   var ov = document.createElement("div");
-  ov.style.cssText = "position:fixed;inset:0;background:#e8e8e8;display:flex;align-items:center;" +
+  ov.style.cssText = "position:fixed;inset:0;background:#eef1f6;display:flex;align-items:center;" +
     "justify-content:center;z-index:9700;padding:20px;font-family:Arial,sans-serif;overflow:auto";
   ov.innerHTML =
-    '<div style="background:#fff;border:1px solid #9a9a9a;width:100%;max-width:380px">' +
-      '<div style="background:#3c3c3c;color:#fff;padding:14px 18px">' +
+    '<div style="background:#fff;border:1px solid #aab6c6;width:100%;max-width:390px">' +
+      '<div style="background:#101418;color:#fff;padding:14px 18px">' +
         '<div style="font-size:15px;font-weight:bold;letter-spacing:.05em">TROCAR SENHA</div>' +
-        '<div style="font-size:10.5px;color:#d0d0d0;margin-top:3px">Primeiro acesso · ' +
+        '<div style="font-size:10.5px;color:#b9c3d0;margin-top:3px">Primeiro acesso · ' +
           esc(s.usuario || "") + '</div>' +
       '</div>' +
+      '<div style="height:4px;background:linear-gradient(90deg,#00479f 0%,#00479f 50%,#c60c30 50%,#c60c30 100%)"></div>' +
       '<div style="padding:14px 18px 18px">' +
-        '<div style="font-size:11.5px;color:#555;line-height:1.5;margin:0 0 10px">' +
+        '<div style="font-size:11.5px;color:#5b6675;line-height:1.5;margin:0 0 10px">' +
           'Você está usando a senha padrão. Escolha uma nova senha para continuar.' +
         '</div>' +
 
         (pedirAtual
-          ? '<label style="display:block;font-size:10px;color:#555;text-transform:uppercase;margin:0 0 3px">Senha atual</label>' +
+          ? '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:0 0 3px">Senha atual</label>' +
             '<input id="ts-atual" type="password" autocomplete="current-password" ' +
             'style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
-            'border:1px solid #9a9a9a;background:#fff">'
+            'border:1px solid #aab6c6;background:#fff">'
           : '') +
 
-        '<label style="display:block;font-size:10px;color:#555;text-transform:uppercase;margin:8px 0 3px">Nova senha</label>' +
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:8px 0 3px">Nova senha</label>' +
         '<input id="ts-nova" type="password" autocomplete="new-password" ' +
         'style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
-        'border:1px solid #9a9a9a;background:#fff">' +
+        'border:1px solid #aab6c6;background:#fff">' +
 
-        '<label style="display:block;font-size:10px;color:#555;text-transform:uppercase;margin:8px 0 3px">Confirmar nova senha</label>' +
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:8px 0 3px">Confirmar nova senha</label>' +
         '<input id="ts-conf" type="password" autocomplete="new-password" ' +
         'style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
-        'border:1px solid #9a9a9a;background:#fff">' +
+        'border:1px solid #aab6c6;background:#fff">' +
 
-        '<div id="ts-msg" style="font-size:11px;color:#8a1c1c;min-height:15px;margin:6px 0;white-space:pre-line"></div>' +
+        '<div id="ts-msg" style="font-size:11px;color:#c60c30;min-height:15px;margin:6px 0;white-space:pre-line"></div>' +
 
         '<button id="ts-go" style="width:100%;padding:11px;font:inherit;font-size:12px;font-weight:bold;' +
-        'background:#3c3c3c;border:1px solid #2a2a2a;color:#fff;cursor:pointer">SALVAR NOVA SENHA</button>' +
+        'background:#00479f;border:1px solid #00306e;color:#fff;cursor:pointer">SALVAR NOVA SENHA</button>' +
         '<button id="ts-sair" style="width:100%;padding:9px;font:inherit;font-size:11px;' +
-        'background:#fff;border:1px solid #c9a8a8;color:#8a1c1c;cursor:pointer;margin-top:6px">Sair</button>' +
+        'background:#fff;border:1px solid #e0b4bd;color:#c60c30;cursor:pointer;margin-top:6px">Sair</button>' +
 
-        '<div style="font-size:10.5px;color:#666;line-height:1.5;margin:9px 0 0">' +
+        '<div style="font-size:10.5px;color:#5b6675;line-height:1.5;margin:9px 0 0">' +
           'Mínimo de 4 caracteres. Não use mudar, 1234, senha ou admin.' +
         '</div>' +
       '</div>' +
@@ -492,29 +495,150 @@ function modalTrocarSenha(s, senhaConhecida, cb){
   }, 120);
 }
 
+/* ---------- esqueci minha senha ---------- */
+function modalEsqueciSenha(aoFechar){
+  var ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;background:#eef1f6;display:flex;align-items:center;" +
+    "justify-content:center;z-index:9600;padding:20px;font-family:Arial,sans-serif;overflow:auto";
+  ov.innerHTML =
+    '<div style="background:#fff;border:1px solid #aab6c6;width:100%;max-width:400px">' +
+      '<div style="background:#101418;color:#fff;padding:14px 18px">' +
+        '<div style="font-size:15px;font-weight:bold;letter-spacing:.05em">RECUPERAR SENHA</div>' +
+        '<div style="font-size:10.5px;color:#b9c3d0;margin-top:3px">Informe usuário e e-mail cadastrado</div>' +
+      '</div>' +
+      '<div style="height:4px;background:linear-gradient(90deg,#00479f 0%,#00479f 50%,#c60c30 50%,#c60c30 100%)"></div>' +
+      '<div style="padding:14px 18px 18px">' +
+
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:0 0 3px">Usuário</label>' +
+        '<input id="rc-u" autocomplete="username" autocapitalize="none" spellcheck="false" ' +
+        'style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
+        'border:1px solid #aab6c6;background:#fff">' +
+
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:8px 0 3px">E-mail cadastrado</label>' +
+        '<input id="rc-e" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" ' +
+        'style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
+        'border:1px solid #aab6c6;background:#fff">' +
+
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:8px 0 3px">Nova senha</label>' +
+        '<input id="rc-n" type="password" autocomplete="new-password" ' +
+        'style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
+        'border:1px solid #aab6c6;background:#fff">' +
+
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:8px 0 3px">Confirmar nova senha</label>' +
+        '<input id="rc-c" type="password" autocomplete="new-password" ' +
+        'style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
+        'border:1px solid #aab6c6;background:#fff">' +
+
+        '<div id="rc-m" style="font-size:11px;color:#c60c30;min-height:15px;margin:6px 0;white-space:pre-line"></div>' +
+
+        '<button id="rc-go" style="width:100%;padding:11px;font:inherit;font-size:12px;font-weight:bold;' +
+        'background:#00479f;border:1px solid #00306e;color:#fff;cursor:pointer">REDEFINIR SENHA</button>' +
+
+        '<button id="rc-x" style="width:100%;padding:9px;font:inherit;font-size:11px;' +
+        'background:#fff;border:1px solid #aab6c6;color:#1b2430;cursor:pointer;margin-top:6px">' +
+        'Voltar ao login</button>' +
+
+        '<div style="font-size:10.5px;color:#5b6675;line-height:1.5;margin:9px 0 0">' +
+          'O e-mail precisa ser igual ao cadastrado pelo administrador. ' +
+          'Sem e-mail no cadastro, peça a redefinição a um administrador.' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(ov);
+
+  var u = ov.querySelector("#rc-u"), e = ov.querySelector("#rc-e"),
+      n = ov.querySelector("#rc-n"), c = ov.querySelector("#rc-c"),
+      m = ov.querySelector("#rc-m"), b = ov.querySelector("#rc-go");
+
+  caixa(u, "low");
+  caixa(e, "low");
+
+  var fechado = false;
+  function fechar(){
+    if(fechado) return;
+    fechado = true;
+    ov.remove();
+    if(typeof aoFechar === "function") aoFechar();
+  }
+
+  function salvar(){
+    var usuario = u.value.trim();
+    var email = e.value.trim();
+
+    if(!usuario){ m.textContent = "Informe o usuário."; u.focus(); return; }
+    if(!email){ m.textContent = "Informe o e-mail cadastrado."; e.focus(); return; }
+    if((n.value || "").length < 4){
+      m.textContent = "A nova senha precisa ter ao menos 4 caracteres."; n.focus(); return;
+    }
+    if(n.value !== c.value){ m.textContent = "A confirmação não confere."; c.focus(); return; }
+
+    b.disabled = true;
+    b.textContent = "SALVANDO...";
+    m.textContent = "";
+
+    var L = global.LOGIN;
+    if(!L || typeof L.redefinirComEmail !== "function"){
+      b.disabled = false;
+      b.textContent = "REDEFINIR SENHA";
+      m.textContent = "Módulo de login não carregado.";
+      return;
+    }
+
+    L.redefinirComEmail(usuario, email, n.value).then(function(r){
+      b.disabled = false;
+      b.textContent = "REDEFINIR SENHA";
+
+      if(!r.ok){
+        m.textContent = r.msg || "Não foi possível redefinir a senha.";
+        return;
+      }
+
+      toast("Senha redefinida. Entre com a nova senha.");
+      fechar();
+    }).catch(function(err){
+      b.disabled = false;
+      b.textContent = "REDEFINIR SENHA";
+      m.textContent = "Falha ao salvar: " + (err.message || err);
+    });
+  }
+
+  b.onclick = salvar;
+  ov.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){ ev.preventDefault(); salvar(); }
+    if(ev.key === "Escape") fechar();
+  });
+  ov.querySelector("#rc-x").onclick = fechar;
+
+  setTimeout(function(){ try{ u.focus(); }catch(err){} }, 100);
+}
+
 function montarLogin(cb){
   var ov = document.createElement("div");
-  ov.style.cssText = "position:fixed;inset:0;background:#e8e8e8;display:flex;align-items:center;" +
+  ov.style.cssText = "position:fixed;inset:0;background:#eef1f6;display:flex;align-items:center;" +
     "justify-content:center;z-index:9000;padding:20px;font-family:Arial,sans-serif";
   ov.innerHTML =
-    '<div style="background:#fff;border:1px solid #9a9a9a;width:100%;max-width:340px">' +
-      '<div style="background:#3c3c3c;color:#fff;padding:14px 18px">' +
-        '<div style="font-size:16px;font-weight:bold;letter-spacing:.08em">AUTOMOVIO</div>' +
-        '<div style="font-size:10.5px;color:#d0d0d0;margin-top:3px">Sistema Logístico e BI Industrial</div>' +
+    '<div style="background:#fff;border:1px solid #aab6c6;width:100%;max-width:350px">' +
+      '<div style="background:#101418;color:#fff;padding:16px 18px">' +
+        '<div style="font-size:17px;font-weight:bold;letter-spacing:.09em">AUTOMOVIO</div>' +
+        '<div style="font-size:10.5px;color:#b9c3d0;margin-top:3px">Sistema Logístico e BI Industrial</div>' +
       '</div>' +
+      '<div style="height:4px;background:linear-gradient(90deg,#00479f 0%,#00479f 50%,#c60c30 50%,#c60c30 100%)"></div>' +
       '<div style="padding:14px 18px 18px">' +
-        '<label style="display:block;font-size:10px;color:#555;text-transform:uppercase;margin:0 0 3px">Usuário</label>' +
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:0 0 3px">Usuário</label>' +
         '<input id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false"' +
         ' style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
-        'border:1px solid #9a9a9a;background:#fff">' +
-        '<label style="display:block;font-size:10px;color:#555;text-transform:uppercase;margin:8px 0 3px">Senha</label>' +
+        'border:1px solid #aab6c6;background:#fff">' +
+        '<label style="display:block;font-size:10px;color:#5b6675;text-transform:uppercase;margin:8px 0 3px">Senha</label>' +
         '<input id="lg-p" type="password" autocomplete="current-password"' +
         ' style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;' +
-        'border:1px solid #9a9a9a;background:#fff">' +
-        '<div id="lg-m" style="font-size:11px;color:#8a1c1c;min-height:15px;margin:5px 0;white-space:pre-line"></div>' +
+        'border:1px solid #aab6c6;background:#fff">' +
+        '<div id="lg-m" style="font-size:11px;color:#c60c30;min-height:15px;margin:5px 0;white-space:pre-line"></div>' +
         '<button id="lg-go" style="width:100%;padding:11px;font:inherit;font-size:12px;font-weight:bold;' +
-        'background:#3c3c3c;border:1px solid #2a2a2a;color:#fff;cursor:pointer">Entrar</button>' +
-        '<div style="font-size:10.5px;color:#666;line-height:1.5;margin:9px 0 0">' +
+        'background:#00479f;border:1px solid #00306e;color:#fff;cursor:pointer">Entrar</button>' +
+        '<button id="lg-esq" style="width:100%;padding:8px;font:inherit;font-size:11px;font-weight:bold;' +
+        'background:#fff;border:1px solid #aab6c6;color:#00479f;cursor:pointer;margin-top:6px">' +
+        'Esqueci minha senha</button>' +
+        '<div style="font-size:10.5px;color:#5b6675;line-height:1.5;margin:9px 0 0">' +
         'Mesmo usuário e senha no computador e no celular. ' +
         'No primeiro acesso o sistema pede para trocar a senha.</div>' +
       '</div>' +
@@ -551,6 +675,12 @@ function montarLogin(cb){
   }
   b.onclick = go;
   ov.addEventListener("keydown", function(e){ if(e.key === "Enter") go(); });
+
+  ov.querySelector("#lg-esq").onclick = function(){
+    ov.remove();
+    modalEsqueciSenha(function(){ montarLogin(cb); });
+  };
+
   setTimeout(function(){ u.focus(); }, 80);
 }
 
@@ -857,7 +987,7 @@ global.AUTOMOVIO = {
   sessao: sessao, gravarSessao: gravarSessao, sair: sair,
   perfilAtual: perfilAtual,
   autenticar: autenticar, exigirLogin: exigirLogin, iniciarModulo: iniciarModulo,
-  modalTrocarSenha: modalTrocarSenha,
+  modalTrocarSenha: modalTrocarSenha, modalEsqueciSenha: modalEsqueciSenha,
   toast: toast, modal: modal, baixar: baixar, baixarBlob: baixarBlob,
   csv: csv, excel: excel
 };
