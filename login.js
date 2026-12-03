@@ -11,7 +11,8 @@
    (letras, números e _) e o nome visível fica no campo "usuario".
      chave   : gabriela_mattos
      usuario : gabriela.mattos
-*/
+
+   v6.2: renomearUsuario e redefinirComEmail (esqueci minha senha). */
 (function (g) {
 "use strict";
 
@@ -511,6 +512,57 @@ function editarUsuario(usuario, email, departamento, permissoes, perfil, ator){
   });
 }
 
+/* ------------------------------------------------------- renomear */
+function renomearUsuario(antigo, novo, ator){
+  var a = lerAtor(ator);
+  var de = String(antigo || "").trim();
+  var para = nomeDeUsuario(novo);
+
+  if(!para) return Promise.resolve({ ok:false, msg:"Informe o novo nome de usuário." });
+  if(para.length < 3) return Promise.resolve({ ok:false, msg:"Use ao menos 3 caracteres." });
+  if(String(novo || "").indexOf(" ") >= 0){
+    return Promise.resolve({ ok:false, msg:"Não use espaços. Troque por ponto, como nome.sobrenome." });
+  }
+
+  return garantirUsuarios().then(function(dados){
+    var chaveDe = acharChave(dados, de);
+    var reg = chaveDe ? dados[chaveDe] : null;
+    if(!reg) return { ok:false, msg:"Usuário não encontrado." };
+
+    if(!dentroDoEscopo(a, reg)){
+      return { ok:false, msg: usuarioTotal(reg)
+        ? "Apenas administradores podem renomear um administrador."
+        : msgForaDoEscopo(a) };
+    }
+
+    if(A().low(chaveDe) === "admin"){
+      return { ok:false, msg:"O usuário admin não pode ser renomeado." };
+    }
+
+    if(A().low(para) === A().low(nomeDoRegistro(chaveDe, reg))){
+      return { ok:true, msg:"O nome não mudou.", usuario: para, chave: chaveDe };
+    }
+
+    if(acharChave(dados, para)){
+      return { ok:false, msg:"Já existe um usuário com esse nome." };
+    }
+
+    var chavePara = chaveSegura(para);
+    var novoReg = {};
+    Object.keys(reg).forEach(function(k){ novoReg[k] = reg[k]; });
+    novoReg.usuario = para;
+
+    return A().put(REF_USU + "/" + chavePara, novoReg).then(function(){
+      if(A().low(chavePara) === A().low(chaveDe)) return null;
+      return A().del(REF_USU + "/" + chaveDe);
+    }).then(function(){
+      return { ok:true, msg:"Usuário renomeado.", usuario:para, chave:chavePara };
+    });
+  }).catch(function(e){
+    return { ok:false, msg:"Não foi possível renomear: " + (e.message || e) };
+  });
+}
+
 function excluirUsuario(usuario, ator){
   var u = String(usuario || "").trim();
   if(!u) return Promise.resolve({ ok:false, msg:"Informe o usuário." });
@@ -631,6 +683,51 @@ function trocarSenha(usuario, senhaAtual, nova){
   }).catch(function(e){
     return { ok:false, msg:"Não foi possível salvar: " + (e.message || e) };
   });
+}
+
+/* ------------------------------------------- esqueci minha senha */
+function redefinirComEmail(usuario, email, novaSenha){
+  var u = String(usuario || "").trim();
+  var mail = String(email || "").trim().toLowerCase();
+
+  if(!u) return Promise.resolve({ ok:false, msg:"Informe o usuário." });
+  if(!mail) return Promise.resolve({ ok:false, msg:"Informe o e-mail cadastrado." });
+  if(!novaSenha || String(novaSenha).length < 4){
+    return Promise.resolve({ ok:false, msg:"A nova senha precisa ter ao menos 4 caracteres." });
+  }
+  var proibidas = ["mudar", "1234", "senha", "admin"];
+  if(proibidas.indexOf(String(novaSenha).toLowerCase()) >= 0){
+    return Promise.resolve({ ok:false, msg:"Escolha uma senha diferente da padrão." });
+  }
+
+  return garantirUsuarios()
+    .then(migrarNomes)
+    .then(function(dados){
+      var chave = acharChave(dados, u);
+      var reg = chave ? dados[chave] : null;
+      if(!reg) return { ok:false, msg:"Usuário não encontrado." };
+
+      var cad = String(reg.email || "").trim().toLowerCase();
+      if(!cad){
+        return { ok:false,
+          msg:"Este usuário não tem e-mail cadastrado.\nPeça a um administrador para redefinir." };
+      }
+      if(cad !== mail){
+        return { ok:false, msg:"O e-mail não confere com o cadastro." };
+      }
+
+      return sha(novaSenha).then(function(h){
+        reg.senha_hash = h;
+        reg.deve_trocar = false;
+        reg.token_reset = null;
+        reg.token_expira = 0;
+        return A().put(REF_USU + "/" + chave, reg).then(function(){
+          return { ok:true, msg:"Senha redefinida. Entre com a nova senha." };
+        });
+      });
+    }).catch(function(e){
+      return { ok:false, msg:"Não foi possível salvar: " + (e.message || e) };
+    });
 }
 
 /* --------------------------------------------- token de redefinição */
@@ -797,10 +894,12 @@ g.LOGIN = {
   listarUsuarios: listarUsuarios,
   criarUsuario: criarUsuario,
   editarUsuario: editarUsuario,
+  renomearUsuario: renomearUsuario,
   excluirUsuario: excluirUsuario,
 
   verificar: verificar,
   trocarSenha: trocarSenha,
+  redefinirComEmail: redefinirComEmail,
   gerarTokenReset: gerarTokenReset,
   aplicarToken: aplicarToken,
   redefinirSenhaAdmin: redefinirSenhaAdmin,
